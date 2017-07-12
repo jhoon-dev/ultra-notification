@@ -10,6 +10,8 @@ public class ListViewItem {
 
     private Drawable icon;
     private String title;
+    private String subTitle;
+    private boolean btn;
 
     public Drawable getIcon() {
         return icon;
@@ -25,6 +27,22 @@ public class ListViewItem {
 
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    public String getSubTitle() {
+        return subTitle;
+    }
+
+    public void setSubTitle(String subTitle) {
+        this.subTitle = subTitle;
+    }
+
+    public boolean getBtn() {
+        return btn;
+    }
+
+    public void setBtn(boolean btn) {
+        this.btn = btn;
     }
 
 }

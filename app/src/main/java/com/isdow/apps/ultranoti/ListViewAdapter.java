@@ -7,6 +7,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.ImageView;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import java.util.ArrayList;
@@ -39,8 +40,7 @@ public class ListViewAdapter extends BaseAdapter {
     @Override
     public View getView(int position, View convertView, ViewGroup parent) {
 
-        final int pos = position;
-        final Context context = parent.getContext();
+        Context context = parent.getContext();
 
         if (convertView == null) {
             LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
@@ -49,11 +49,15 @@ public class ListViewAdapter extends BaseAdapter {
 
         ImageView icon = (ImageView) convertView.findViewById(R.id.icon);
         TextView title = (TextView) convertView.findViewById(R.id.title);
+        TextView subTitle = (TextView) convertView.findViewById(R.id.subTitle);
+        Switch btn = (Switch) convertView.findViewById(R.id.btn);
 
         ListViewItem listViewItem = list.get(position);
 
         icon.setImageDrawable(listViewItem.getIcon());
         title.setText(listViewItem.getTitle());
+        subTitle.setText(listViewItem.getSubTitle());
+        btn.setChecked(listViewItem.getBtn());
 
         return convertView;
 
@@ -69,11 +73,13 @@ public class ListViewAdapter extends BaseAdapter {
         return list.get(position);
     }
 
-    public void addItem(Drawable icon, String title) {
+    public void addItem(Drawable icon, String title, String subTitle, boolean btn) {
         ListViewItem item = new ListViewItem();
 
         item.setIcon(icon);
         item.setTitle(title);
+        item.setSubTitle(subTitle);
+        item.setBtn(btn);
 
         list.add(item);
     }
