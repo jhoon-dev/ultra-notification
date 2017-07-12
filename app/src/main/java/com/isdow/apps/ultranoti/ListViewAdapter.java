@@ -1,6 +1,7 @@
 package com.isdow.apps.ultranoti;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.drawable.Drawable;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -40,7 +41,7 @@ public class ListViewAdapter extends BaseAdapter {
     @Override
     public View getView(int position, View convertView, ViewGroup parent) {
 
-        Context context = parent.getContext();
+        final Context context = parent.getContext();
 
         if (convertView == null) {
             LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
@@ -52,7 +53,29 @@ public class ListViewAdapter extends BaseAdapter {
         TextView subTitle = (TextView) convertView.findViewById(R.id.subTitle);
         Switch btn = (Switch) convertView.findViewById(R.id.btn);
 
-        ListViewItem listViewItem = list.get(position);
+        final ListViewItem listViewItem = list.get(position);
+
+        btn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Switch btn = (Switch) v.findViewById(R.id.btn);
+                boolean state = btn.isChecked();
+
+                if (state) {
+                    listViewItem.setBtn(state);
+                    SharedPreferences pref = context.getSharedPreferences("ULTRA_NOTI", Context.MODE_PRIVATE);
+                    SharedPreferences.Editor editor = pref.edit();
+                    editor.putBoolean(listViewItem.getSubTitle(), state);
+                    editor.commit();
+                } else {
+                    listViewItem.setBtn(state);
+                    SharedPreferences pref = context.getSharedPreferences("ULTRA_NOTI", Context.MODE_PRIVATE);
+                    SharedPreferences.Editor editor = pref.edit();
+                    editor.remove(listViewItem.getSubTitle());
+                    editor.commit();
+                }
+            }
+        });
 
         icon.setImageDrawable(listViewItem.getIcon());
         title.setText(listViewItem.getTitle());
