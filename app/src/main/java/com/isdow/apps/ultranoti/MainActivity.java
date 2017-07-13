@@ -1,26 +1,23 @@
 package com.isdow.apps.ultranoti;
 
 import android.app.ProgressDialog;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.os.AsyncTask;
-import android.support.v4.app.NotificationManagerCompat;
-import android.support.v7.app.AlertDialog;
-import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
-import android.util.Log;
+import android.support.v7.app.AppCompatActivity;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ListView;
 import android.widget.Switch;
 import android.widget.TextView;
 
+import java.util.Collections;
 import java.util.List;
-import java.util.Set;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -68,48 +65,8 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
 
-        boolean isPermissionAllowed = isNotiPermissionAllowed();
-
-        if( ! isPermissionAllowed) {
-            AlertDialog alertDialog = new AlertDialog.Builder(MainActivity.this).create();
-            alertDialog.setTitle("알림 권한 설정");
-            alertDialog.setMessage("울트라노티를 사용하려면 설정 > 알림 > 알림 권한 설정에서 울트라노티를 켜세요.");
-            alertDialog.setCancelable(false);
-            alertDialog.setButton(AlertDialog.BUTTON_POSITIVE, "바로가기",
-                    new DialogInterface.OnClickListener() {
-                        public void onClick(DialogInterface dialog, int id) {
-                            Intent intent = new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS");
-                            startActivity(intent);
-                        }
-                    });
-            alertDialog.setButton(AlertDialog.BUTTON_NEGATIVE, "앱 종료",
-                    new DialogInterface.OnClickListener() {
-                        public void onClick(DialogInterface dialog, int id) {
-                            finish();
-                        }
-                    });
-            alertDialog.show();
-        }
-
         AppTask task = new AppTask();
         task.execute();
-    }
-
-    private boolean isNotiPermissionAllowed() {
-        Set<String> notiListenerSet = NotificationManagerCompat.getEnabledListenerPackages(this);
-
-        String myPackageName = getPackageName();
-
-        for(String packageName : notiListenerSet) {
-            if(packageName == null) {
-                continue;
-            }
-            if(packageName.equals(myPackageName)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private class AppTask extends AsyncTask<Void, Void, Void> {
@@ -122,13 +79,15 @@ public class MainActivity extends AppCompatActivity {
         protected void onPreExecute() {
             dialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
             dialog.setMessage("로딩중...");
+            dialog.setIndeterminate(true);
+            dialog.setCancelable(false);
             dialog.show();
             super.onPreExecute();
         }
 
         @Override
         protected Void doInBackground(Void... params) {
-            pm = MainActivity.this.getPackageManager();
+            pm = getPackageManager();
             Intent intent = new Intent(Intent.ACTION_MAIN, null);
             intent.addCategory(Intent.CATEGORY_LAUNCHER);
             appInfos = pm.queryIntentActivities(intent, 0);
@@ -143,9 +102,13 @@ public class MainActivity extends AppCompatActivity {
             for (ResolveInfo info : appInfos) {
                 ActivityInfo ai = info.activityInfo;
 
-                SharedPreferences pref = getSharedPreferences("ULTRA_NOTI", MODE_PRIVATE);
-                adapter.addItem(ai.applicationInfo.loadIcon(pm), ai.loadLabel(pm).toString(), ai.packageName, pref.getBoolean(ai.packageName, false));
+                if ((ai.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) == 0) {
+                    SharedPreferences pref = getSharedPreferences("ULTRA_NOTI", MODE_PRIVATE);
+                    adapter.addItem(ai.applicationInfo.loadIcon(pm), ai.loadLabel(pm).toString(), ai.packageName, pref.getBoolean(ai.packageName, false));
+                }
             }
+
+            Collections.sort(adapter.getList(), ListViewItem.ALPHA_COMPARATOR);
         }
 
         @Override

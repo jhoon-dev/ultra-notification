@@ -42,6 +42,7 @@ public class ListViewAdapter extends BaseAdapter {
     public View getView(int position, View convertView, ViewGroup parent) {
 
         final Context context = parent.getContext();
+        final ListViewItem listViewItem = list.get(position);
 
         if (convertView == null) {
             LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
@@ -52,8 +53,6 @@ public class ListViewAdapter extends BaseAdapter {
         TextView title = (TextView) convertView.findViewById(R.id.title);
         TextView subTitle = (TextView) convertView.findViewById(R.id.subTitle);
         Switch btn = (Switch) convertView.findViewById(R.id.btn);
-
-        final ListViewItem listViewItem = list.get(position);
 
         btn.setOnClickListener(new View.OnClickListener() {
             @Override

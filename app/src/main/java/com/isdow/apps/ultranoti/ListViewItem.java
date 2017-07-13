@@ -2,6 +2,9 @@ package com.isdow.apps.ultranoti;
 
 import android.graphics.drawable.Drawable;
 
+import java.text.Collator;
+import java.util.Comparator;
+
 /**
  * Created by dow on 2017-07-10.
  */
@@ -44,5 +47,13 @@ public class ListViewItem {
     public void setBtn(boolean btn) {
         this.btn = btn;
     }
+
+    public static final Comparator<ListViewItem> ALPHA_COMPARATOR = new Comparator<ListViewItem>() {
+        private final Collator sCollator = Collator.getInstance();
+        @Override
+        public int compare(ListViewItem object1, ListViewItem object2) {
+            return sCollator.compare(object1.getTitle(), object2.getTitle());
+        }
+    };
 
 }
