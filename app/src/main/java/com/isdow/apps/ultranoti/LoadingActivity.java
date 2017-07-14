@@ -3,6 +3,7 @@ package com.isdow.apps.ultranoti;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
 import android.support.v4.app.NotificationManagerCompat;
 import android.support.v7.app.AlertDialog;
 import android.support.v7.app.AppCompatActivity;
@@ -50,9 +51,14 @@ public class LoadingActivity extends AppCompatActivity {
                     });
             alertDialog.show();
         } else {
-            Intent intent = new Intent(getApplicationContext(), MainActivity.class);
-            startActivity(intent);
-            finish();
+            new Handler().postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    Intent intent = new Intent(getApplicationContext(), ListViewActivity.class);
+                    startActivity(intent);
+                    finish();
+                }
+            }, 500);
         }
     }
 

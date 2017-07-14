@@ -19,21 +19,22 @@ import android.widget.TextView;
 import java.util.Collections;
 import java.util.List;
 
-public class MainActivity extends AppCompatActivity {
+public class ListViewActivity extends AppCompatActivity {
 
     private ListView listView;
     private ListViewAdapter adapter;
+    private AppTask task;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
+        setContentView(R.layout.activity_listview);
 
         adapter = new ListViewAdapter();
-
         listView = (ListView) findViewById(R.id.listView);
-        listView.setAdapter(adapter);
+        task = new AppTask();
 
+        listView.setAdapter(adapter);
         listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
@@ -59,19 +60,13 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
         });
-    }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-
-        AppTask task = new AppTask();
         task.execute();
     }
 
     private class AppTask extends AsyncTask<Void, Void, Void> {
 
-        private ProgressDialog dialog = new ProgressDialog(MainActivity.this);
+        private ProgressDialog dialog = new ProgressDialog(ListViewActivity.this);
         private PackageManager pm;
         private List<ResolveInfo> appInfos;
 
@@ -102,7 +97,7 @@ public class MainActivity extends AppCompatActivity {
             for (ResolveInfo info : appInfos) {
                 ActivityInfo ai = info.activityInfo;
 
-                if ((ai.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) == 0) {
+                if ((ai.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) == 0 && !ai.packageName.equals(getApplicationContext().getPackageName())) {
                     SharedPreferences pref = getSharedPreferences("ULTRA_NOTI", MODE_PRIVATE);
                     adapter.addItem(ai.applicationInfo.loadIcon(pm), ai.loadLabel(pm).toString(), ai.packageName, pref.getBoolean(ai.packageName, false));
                 }
