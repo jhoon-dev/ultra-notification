@@ -3,6 +3,7 @@
     package="com.isdow.apps.ultranoti">
 
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
         android:allowBackup="true"
@@ -19,8 +20,20 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".ListViewActivity" />
-        <activity android:name=".NotificationActivity" />
+        <activity android:name=".ListViewActivity"
+            android:label="@string/app_name"/>
+
+        <activity android:name=".NotificationActivity"
+            android:label="@string/app_name"/>
+
+        <activity android:name=".SettingActivity"
+            android:label="@string/setting"
+            android:parentActivityName=".ListViewActivity" >
+            <!-- Parent activity meta-data to support 4.0 and lower -->
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".ListViewActivity" />
+        </activity>
 
         <service android:name=".NotificationListener"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">

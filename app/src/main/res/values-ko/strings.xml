@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">무적 알림</string>
+    <string name="apps_name">앱 이름</string>
+    <string name="apps_icon">앱 로고</string>
+    <string name="apps_package">앱 패키지명</string>
+    <string name="copyright">&#169; isdow</string>
+    <string name="setting">설정</string>
+    <string name="done">확인</string>
+    <string name="sound">소리</string>
+    <string name="vibrator">진동</string>
+    <string name="version_label">버전</string>
+    <string name="version">1.0.0</string>
+    <string name="contact_label">문의</string>
+    <string name="contact">Dow Kim (dow@isdow.com)</string>
+    <string name="web_label">홈페이지</string>
+    <string name="web">https://isdow.com</string>
+</resources>

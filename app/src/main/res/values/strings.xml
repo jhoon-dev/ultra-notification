@@ -1,3 +1,17 @@
 <resources>
-    <string name="app_name">UltraNoti</string>
+    <string name="app_name">Ultra Notification</string>
+    <string name="apps_name">Application Name</string>
+    <string name="apps_icon">Application Icon</string>
+    <string name="apps_package">Application Package</string>
+    <string name="copyright">&#169; isdow</string>
+    <string name="setting">Setting</string>
+    <string name="done">Done</string>
+    <string name="sound">Sound</string>
+    <string name="vibrator">Vibrator</string>
+    <string name="version_label">Version</string>
+    <string name="version">1.0.0</string>
+    <string name="contact_label">Contact</string>
+    <string name="contact">Dow Kim (dow@isdow.com)</string>
+    <string name="web_label">Website</string>
+    <string name="web">https://isdow.com</string>
 </resources>
