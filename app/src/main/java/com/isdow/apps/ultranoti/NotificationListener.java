@@ -21,6 +21,7 @@ public class NotificationListener extends NotificationListenerService {
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             intent.putExtra("sbn", sbn);
             startActivity(intent);
+            NotificationWakeLock.releaseWakeLock();
         }
     }
 
