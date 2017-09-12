@@ -26,8 +26,9 @@
         <activity android:name=".NotificationActivity"
             android:label="@string/app_name"/>
 
-        <activity android:name=".SettingActivity"
-            android:label="@string/setting"
+        <activity android:name=".SettingsActivity"
+            android:label="@string/settings"
+            android:theme="@style/AppThemePreference"
             android:parentActivityName=".ListViewActivity" >
             <!-- Parent activity meta-data to support 4.0 and lower -->
             <meta-data

@@ -10,10 +10,6 @@ import android.support.v7.app.AppCompatActivity;
 
 import java.util.Set;
 
-/**
- * Created by dow on 2017-07-13.
- */
-
 public class LoadingActivity extends AppCompatActivity {
 
     @Override

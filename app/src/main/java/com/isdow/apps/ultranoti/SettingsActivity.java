@@ -1,27 +1,16 @@
 package com.isdow.apps.ultranoti;
 
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.support.v7.app.AppCompatActivity;
-import android.text.Html;
-import android.text.method.LinkMovementMethod;
-import android.text.util.Linkify;
-import android.widget.CompoundButton;
-import android.widget.SeekBar;
-import android.widget.Switch;
-import android.widget.TextView;
 
-public class SettingActivity extends AppCompatActivity {
-
-    private Switch alarmSwitch;
-    private SeekBar seekBar;
-    private Switch vibratorSwitch;
+public class SettingsActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_setting);
+        getSupportFragmentManager().beginTransaction().replace(android.R.id.content, new SettingsFragment(), null).commit();
 
+        /*
         alarmSwitch = (Switch) findViewById(R.id.alarmSwitch);
         seekBar = (SeekBar) findViewById(R.id.seekBar);
         vibratorSwitch = (Switch) findViewById(R.id.vibratorSwitch);
@@ -73,6 +62,7 @@ public class SettingActivity extends AppCompatActivity {
                 editor.commit();
             }
         });
+        */
     }
 
 }

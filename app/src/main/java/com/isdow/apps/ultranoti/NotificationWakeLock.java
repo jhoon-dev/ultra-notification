@@ -3,10 +3,6 @@ package com.isdow.apps.ultranoti;
 import android.content.Context;
 import android.os.PowerManager;
 
-/**
- * Created by dow on 2017-07-14.
- */
-
 public class NotificationWakeLock {
 
     private static PowerManager.WakeLock wl;

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <PreferenceCategory
+        android:title="@string/notification">
+        <SwitchPreferenceCompat
+            android:key="pref_sound"
+            android:title="@string/sound" />
+        <SeekBarPreference
+            android:dependency="pref_sound"
+            android:key="pref_volume" />
+        <SwitchPreferenceCompat
+            android:key="pref_vibrate"
+            android:title="@string/vibrate" />
+        <EditTextPreference
+            android:key="pref_keyword"
+            android:summary="@string/keyword_summary"
+            android:title="@string/keyword" />
+    </PreferenceCategory>
+    <PreferenceCategory
+        android:title="@string/infomation">
+        <Preference
+            android:key="pref_version"
+            android:summary="@string/version"
+            android:title="@string/version_label" />
+        <Preference
+            android:summary="@string/contact"
+            android:title="@string/contact_label">
+            <intent
+                android:action="android.intent.action.SENDTO"
+                android:data="mailto:dow@isdow.com" />
+        </Preference>
+        <Preference
+            android:summary="@string/web"
+            android:title="@string/web_label">
+            <intent
+                android:action="android.intent.action.VIEW"
+                android:data="https://isdow.com" />
+        </Preference>
+    </PreferenceCategory>
+</PreferenceScreen>

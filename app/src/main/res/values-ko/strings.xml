@@ -4,10 +4,14 @@
     <string name="apps_icon">앱 로고</string>
     <string name="apps_package">앱 패키지명</string>
     <string name="copyright">&#169; isdow</string>
-    <string name="setting">설정</string>
+    <string name="settings">설정</string>
     <string name="done">확인</string>
+    <string name="notification">알림</string>
     <string name="sound">소리</string>
-    <string name="vibrator">진동</string>
+    <string name="vibrate">진동</string>
+    <string name="keyword">키워드</string>
+    <string name="keyword_summary">푸시 알림을 필터링 할 단어를 입력하세요. (띄어쓰기로 구분)</string>
+    <string name="infomation">애플리케이션 정보</string>
     <string name="version_label">버전</string>
     <string name="version">1.0.1</string>
     <string name="contact_label">문의</string>

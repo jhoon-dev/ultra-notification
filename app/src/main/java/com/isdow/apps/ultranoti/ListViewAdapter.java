@@ -13,10 +13,6 @@ import android.widget.TextView;
 
 import java.util.ArrayList;
 
-/**
- * Created by dow on 2017-07-10.
- */
-
 public class ListViewAdapter extends BaseAdapter {
 
     private ArrayList<ListViewItem> list = new ArrayList<ListViewItem>();

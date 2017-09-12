@@ -5,10 +5,6 @@ import android.graphics.drawable.Drawable;
 import java.text.Collator;
 import java.util.Comparator;
 
-/**
- * Created by dow on 2017-07-10.
- */
-
 public class ListViewItem {
 
     private Drawable icon;
