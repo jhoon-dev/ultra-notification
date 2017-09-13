@@ -61,13 +61,13 @@ public class ListViewAdapter extends BaseAdapter {
                     SharedPreferences pref = context.getSharedPreferences("ULTRA_NOTI", Context.MODE_PRIVATE);
                     SharedPreferences.Editor editor = pref.edit();
                     editor.putBoolean(listViewItem.getSubTitle(), state);
-                    editor.commit();
+                    editor.apply();
                 } else {
                     listViewItem.setBtn(state);
                     SharedPreferences pref = context.getSharedPreferences("ULTRA_NOTI", Context.MODE_PRIVATE);
                     SharedPreferences.Editor editor = pref.edit();
                     editor.remove(listViewItem.getSubTitle());
-                    editor.commit();
+                    editor.apply();
                 }
             }
         });

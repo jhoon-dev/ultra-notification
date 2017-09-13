@@ -10,7 +10,7 @@
     <string name="sound">Sound</string>
     <string name="vibrate">Vibrate</string>
     <string name="keyword">Keyword</string>
-    <string name="keyword_summary">Please enter words to filter on push notifications. (separated by spaces)</string>
+    <string name="keyword_summary">Please enter words to filter on push notifications. (separated by spaces) If you do not enter words, it will not be filtered.</string>
     <string name="infomation">Infomation</string>
     <string name="version_label">Version</string>
     <string name="version">1.0.1</string>

@@ -16,6 +16,7 @@ import android.os.Bundle;
 import android.os.Vibrator;
 import android.service.notification.StatusBarNotification;
 import android.support.v7.app.AppCompatActivity;
+import android.support.v7.preference.PreferenceManager;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
@@ -153,11 +154,11 @@ public class NotificationActivity extends AppCompatActivity {
     }
 
     private void startNotification() {
-        SharedPreferences pref = getSharedPreferences("UN_SETTING", MODE_PRIVATE);
+        SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(this);
 
-        boolean alarm = pref.getBoolean("ALARM", false);
-        int volume = pref.getInt("VOLUME", 0);
-        boolean vb = pref.getBoolean("VIBRATOR", false);
+        boolean alarm = pref.getBoolean("pref_sound", false);
+        int volume = pref.getInt("pref_volume", 0);
+        boolean vibrate = pref.getBoolean("pref_vibrate", false);
 
         if (alarm) {
             Uri alert = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
@@ -189,7 +190,7 @@ public class NotificationActivity extends AppCompatActivity {
             }
         }
 
-        if (vb) {
+        if (vibrate) {
             long[] pattern = {0, 1000, 300};
             vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
             vibrator.vibrate(pattern, 0);

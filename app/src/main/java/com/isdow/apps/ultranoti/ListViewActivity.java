@@ -100,14 +100,14 @@ public class ListViewActivity extends AppCompatActivity {
                     SharedPreferences pref = getSharedPreferences("ULTRA_NOTI", MODE_PRIVATE);
                     SharedPreferences.Editor editor = pref.edit();
                     editor.remove(subTitle.getText().toString());
-                    editor.commit();
+                    editor.apply();
                 } else {
                     btn.setChecked(true);
                     item.setBtn(true);
                     SharedPreferences pref = getSharedPreferences("ULTRA_NOTI", MODE_PRIVATE);
                     SharedPreferences.Editor editor = pref.edit();
                     editor.putBoolean(subTitle.getText().toString(), true);
-                    editor.commit();
+                    editor.apply();
                 }
             }
         });

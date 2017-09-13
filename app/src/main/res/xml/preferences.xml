@@ -3,15 +3,19 @@
     <PreferenceCategory
         android:title="@string/notification">
         <SwitchPreferenceCompat
+            android:defaultValue="false"
             android:key="pref_sound"
             android:title="@string/sound" />
         <SeekBarPreference
+            android:defaultValue="0"
             android:dependency="pref_sound"
             android:key="pref_volume" />
         <SwitchPreferenceCompat
+            android:defaultValue="false"
             android:key="pref_vibrate"
             android:title="@string/vibrate" />
         <EditTextPreference
+            android:defaultValue=""
             android:key="pref_keyword"
             android:summary="@string/keyword_summary"
             android:title="@string/keyword" />

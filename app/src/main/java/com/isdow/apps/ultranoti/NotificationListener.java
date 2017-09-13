@@ -1,9 +1,14 @@
 package com.isdow.apps.ultranoti;
 
+import android.app.Notification;
+import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.drawable.Drawable;
+import android.os.Bundle;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
+import android.support.v7.preference.PreferenceManager;
 
 public class NotificationListener extends NotificationListenerService {
 
@@ -11,10 +16,28 @@ public class NotificationListener extends NotificationListenerService {
     public void onNotificationPosted(StatusBarNotification sbn) {
         String packageName = sbn.getPackageName();
 
-        SharedPreferences pref = getSharedPreferences("ULTRA_NOTI", MODE_PRIVATE);
-        boolean noti = pref.getBoolean(packageName, false);
+        SharedPreferences cpref = getSharedPreferences("ULTRA_NOTI", MODE_PRIVATE);
+        boolean isSelectedApp = cpref.getBoolean(packageName, false);
+        boolean isKeyword = false;
 
-        if (noti) {
+        SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(this);
+        String keyword = pref.getString("pref_keyword", "");
+        String[] keywords = keyword.split("\\s");
+
+        Notification nc = sbn.getNotification();
+        Bundle extras = nc.extras;
+        String title = extras.getString(Notification.EXTRA_TITLE);
+        CharSequence text = extras.getCharSequence(Notification.EXTRA_TEXT);
+        CharSequence subText = extras.getCharSequence(Notification.EXTRA_SUB_TEXT);
+
+        for (String key : keywords) {
+            if (title.contains(key) || String.valueOf(text).contains(key) || String.valueOf(subText).contains(key)) {
+                isKeyword = true;
+                break;
+            }
+        }
+
+        if ((keyword.isEmpty() && isSelectedApp) || (isSelectedApp && isKeyword)) {
             NotificationWakeLock.acquireWakeLock(getApplicationContext());
             Intent intent = new Intent(getApplicationContext(), NotificationActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
