@@ -52,8 +52,7 @@ public class NotificationActivity extends AppCompatActivity {
                 | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
         setContentView(R.layout.activity_notification);
 
-        MobileAds.initialize(getApplicationContext(),
-                "ca-app-pub-4326793059395006/3214915973");
+        MobileAds.initialize(getApplicationContext(), Constants.ADMOB_ID);
 
         ad = (AdView) findViewById(R.id.adView2);
         AdRequest adRequest = new AdRequest.Builder().build();
@@ -104,7 +103,7 @@ public class NotificationActivity extends AppCompatActivity {
         btn = (Button) findViewById(R.id.btn);
 
         Intent intent = getIntent();
-        StatusBarNotification sbn = intent.getParcelableExtra("sbn");
+        StatusBarNotification sbn = intent.getParcelableExtra(Constants.SBN_EXTRAS);
         String packageName = sbn.getPackageName();
         Notification nc = sbn.getNotification();
         final PendingIntent pi = nc.contentIntent;
@@ -156,9 +155,9 @@ public class NotificationActivity extends AppCompatActivity {
     private void startNotification() {
         SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(this);
 
-        boolean alarm = pref.getBoolean("pref_sound", false);
-        int volume = pref.getInt("pref_volume", 0);
-        boolean vibrate = pref.getBoolean("pref_vibrate", false);
+        boolean alarm = pref.getBoolean(Constants.PREF_ALARM, false);
+        int volume = pref.getInt(Constants.PREF_VOLUME, 0);
+        boolean vibrate = pref.getBoolean(Constants.PREF_VIBRATE, false);
 
         if (alarm) {
             Uri alert = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);

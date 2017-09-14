@@ -4,10 +4,15 @@
     <string name="apps_icon">앱 로고</string>
     <string name="apps_package">앱 패키지명</string>
     <string name="copyright">&#169; isdow</string>
+    <string name="loading">로딩중...</string>
+    <string name="noti_access">알림 권한 설정</string>
+    <string name="noti_msg">울트라노티를 사용하려면 설정 > 알림 > 알림 권한 설정에서 울트라노티를 켜세요.</string>
+    <string name="noti_go">바로가기</string>
+    <string name="noti_cancel">앱 종료</string>
     <string name="settings">설정</string>
     <string name="done">확인</string>
     <string name="notification">알림</string>
-    <string name="sound">소리</string>
+    <string name="alarm">알람</string>
     <string name="vibrate">진동</string>
     <string name="keyword">키워드</string>
     <string name="keyword_summary">푸시 알림을 필터링 할 단어를 입력하세요. (띄어쓰기로 구분) 미입력 시 알림을 필터링하지 않습니다.</string>

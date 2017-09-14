@@ -15,12 +15,12 @@ public class NotificationListener extends NotificationListenerService {
     public void onNotificationPosted(StatusBarNotification sbn) {
         String packageName = sbn.getPackageName();
 
-        SharedPreferences cpref = getSharedPreferences("ULTRA_NOTI", MODE_PRIVATE);
+        SharedPreferences cpref = getSharedPreferences(Constants.ULTRA_NOTI, MODE_PRIVATE);
         boolean isSelectedApp = cpref.getBoolean(packageName, false);
         boolean isKeyword = false;
 
         SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(this);
-        String keyword = pref.getString("pref_keyword", "").trim();
+        String keyword = pref.getString(Constants.PREF_KEYWORD, "").trim();
 
         if ( ! TextUtils.isEmpty(keyword)) {
             String[] keywords = keyword.split("\\s");
@@ -43,7 +43,7 @@ public class NotificationListener extends NotificationListenerService {
             NotificationWakeLock.acquireWakeLock(getApplicationContext());
             Intent intent = new Intent(getApplicationContext(), NotificationActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            intent.putExtra("sbn", sbn);
+            intent.putExtra(Constants.SBN_EXTRAS, sbn);
             startActivity(intent);
             NotificationWakeLock.releaseWakeLock();
         }

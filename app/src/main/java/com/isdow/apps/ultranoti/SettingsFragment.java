@@ -29,8 +29,8 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
         // 환경 설정 값
         pref = PreferenceManager.getDefaultSharedPreferences(context);
 
-        String keyword_summary = pref.getString("pref_keyword", "").trim();
-        Preference pref_keyword = findPreference("pref_keyword");
+        String keyword_summary = pref.getString(Constants.PREF_KEYWORD, "").trim();
+        Preference pref_keyword = findPreference(Constants.PREF_KEYWORD);
         if (TextUtils.isEmpty(keyword_summary)) {
             pref_keyword.setSummary(getResources().getString(R.string.keyword_summary));
         } else {
@@ -39,7 +39,7 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
 
         try {
             PackageInfo pi = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
-            Preference pref_version = findPreference("pref_version");
+            Preference pref_version = findPreference(Constants.PREF_VERSION);
             pref_version.setSummary(pi.versionName);
         } catch (PackageManager.NameNotFoundException e) {
             e.printStackTrace();
@@ -61,10 +61,10 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-        if (key.equals("pref_keyword")) {
-            String keyword_summary = sharedPreferences.getString("pref_keyword", "").trim();
+        if (key.equals(Constants.PREF_KEYWORD)) {
+            String keyword_summary = sharedPreferences.getString(Constants.PREF_KEYWORD, "").trim();
 
-            Preference pref_keyword = findPreference("pref_keyword");
+            Preference pref_keyword = findPreference(Constants.PREF_KEYWORD);
             if (TextUtils.isEmpty(keyword_summary)) {
                 pref_keyword.setSummary(getResources().getString(R.string.keyword_summary));
             } else {

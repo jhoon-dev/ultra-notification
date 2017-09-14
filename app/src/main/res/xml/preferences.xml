@@ -4,11 +4,11 @@
         android:title="@string/notification">
         <SwitchPreferenceCompat
             android:defaultValue="false"
-            android:key="pref_sound"
-            android:title="@string/sound" />
+            android:key="pref_alarm"
+            android:title="@string/alarm" />
         <SeekBarPreference
             android:defaultValue="0"
-            android:dependency="pref_sound"
+            android:dependency="pref_alarm"
             android:key="pref_volume" />
         <SwitchPreferenceCompat
             android:defaultValue="false"

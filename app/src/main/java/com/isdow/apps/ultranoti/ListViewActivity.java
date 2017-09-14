@@ -40,8 +40,7 @@ public class ListViewActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_listview);
 
-        MobileAds.initialize(getApplicationContext(),
-                "ca-app-pub-4326793059395006/3214915973");
+        MobileAds.initialize(getApplicationContext(), Constants.ADMOB_ID);
 
         ad = (AdView) findViewById(R.id.adView1);
         AdRequest adRequest = new AdRequest.Builder().build();
@@ -97,14 +96,14 @@ public class ListViewActivity extends AppCompatActivity {
                 if (btn.isChecked()) {
                     btn.setChecked(false);
                     item.setBtn(false);
-                    SharedPreferences pref = getSharedPreferences("ULTRA_NOTI", MODE_PRIVATE);
+                    SharedPreferences pref = getSharedPreferences(Constants.ULTRA_NOTI, MODE_PRIVATE);
                     SharedPreferences.Editor editor = pref.edit();
                     editor.remove(subTitle.getText().toString());
                     editor.apply();
                 } else {
                     btn.setChecked(true);
                     item.setBtn(true);
-                    SharedPreferences pref = getSharedPreferences("ULTRA_NOTI", MODE_PRIVATE);
+                    SharedPreferences pref = getSharedPreferences(Constants.ULTRA_NOTI, MODE_PRIVATE);
                     SharedPreferences.Editor editor = pref.edit();
                     editor.putBoolean(subTitle.getText().toString(), true);
                     editor.apply();
@@ -145,7 +144,7 @@ public class ListViewActivity extends AppCompatActivity {
         @Override
         protected void onPreExecute() {
             dialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
-            dialog.setMessage("로딩중...");
+            dialog.setMessage(getResources().getString(R.string.loading));
             dialog.setIndeterminate(true);
             dialog.setCancelable(false);
             dialog.show();
@@ -170,7 +169,7 @@ public class ListViewActivity extends AppCompatActivity {
                 ActivityInfo ai = info.activityInfo;
 
                 if ((ai.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) == 0 && !ai.packageName.equals(getApplicationContext().getPackageName())) {
-                    SharedPreferences pref = getSharedPreferences("ULTRA_NOTI", MODE_PRIVATE);
+                    SharedPreferences pref = getSharedPreferences(Constants.ULTRA_NOTI, MODE_PRIVATE);
                     adapter.addItem(ai.applicationInfo.loadIcon(pm), ai.loadLabel(pm).toString(), ai.packageName, pref.getBoolean(ai.packageName, false));
                 }
             }

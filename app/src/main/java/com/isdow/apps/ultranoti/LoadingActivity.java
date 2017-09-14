@@ -27,10 +27,10 @@ public class LoadingActivity extends AppCompatActivity {
 
         if ( ! isPermissionAllowed) {
             AlertDialog alertDialog = new AlertDialog.Builder(LoadingActivity.this).create();
-            alertDialog.setTitle("알림 권한 설정");
-            alertDialog.setMessage("울트라노티를 사용하려면 설정 > 알림 > 알림 권한 설정에서 울트라노티를 켜세요.");
+            alertDialog.setTitle(getResources().getString(R.string.noti_access));
+            alertDialog.setMessage(getResources().getString(R.string.noti_msg));
             alertDialog.setCancelable(false);
-            alertDialog.setButton(AlertDialog.BUTTON_POSITIVE, "바로가기",
+            alertDialog.setButton(AlertDialog.BUTTON_POSITIVE, getResources().getString(R.string.noti_go),
                     new DialogInterface.OnClickListener() {
                         public void onClick(DialogInterface dialog, int id) {
                             dialog.dismiss();
@@ -38,7 +38,7 @@ public class LoadingActivity extends AppCompatActivity {
                             startActivity(intent);
                         }
                     });
-            alertDialog.setButton(AlertDialog.BUTTON_NEGATIVE, "앱 종료",
+            alertDialog.setButton(AlertDialog.BUTTON_NEGATIVE, getResources().getString(R.string.noti_cancel),
                     new DialogInterface.OnClickListener() {
                         public void onClick(DialogInterface dialog, int id) {
                             dialog.dismiss();
