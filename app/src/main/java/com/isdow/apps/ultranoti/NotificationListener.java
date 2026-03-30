@@ -6,7 +6,7 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
-import android.support.v7.preference.PreferenceManager;
+import androidx.preference.PreferenceManager;
 import android.text.TextUtils;
 
 public class NotificationListener extends NotificationListenerService {
@@ -22,11 +22,15 @@ public class NotificationListener extends NotificationListenerService {
         SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(this);
         String keyword = pref.getString(Constants.PREF_KEYWORD, "").trim();
 
-        if ( ! TextUtils.isEmpty(keyword)) {
+        if (!TextUtils.isEmpty(keyword)) {
             String[] keywords = keyword.split("\\s");
 
             Notification nc = sbn.getNotification();
+            if (nc == null) return; // Null check for notification
+
             Bundle extras = nc.extras;
+            if (extras == null) return; // Null check for extras
+
             String title = extras.getString(Notification.EXTRA_TITLE);
             CharSequence text = extras.getCharSequence(Notification.EXTRA_TEXT);
             CharSequence subText = extras.getCharSequence(Notification.EXTRA_SUB_TEXT);

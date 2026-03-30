@@ -10,6 +10,7 @@
     <string name="noti_go">Go to</string>
     <string name="noti_cancel">Cancel</string>
     <string name="settings">Settings</string>
+    <string name="search_apps">Search apps</string>
     <string name="done">Done</string>
     <string name="notification">Notification</string>
     <string name="alarm">Alarm</string>
@@ -18,7 +19,7 @@
     <string name="keyword_summary">Please enter words to filter on push notifications. (separated by spaces) If you do not enter words, it will not be filtered.</string>
     <string name="infomation">Information</string>
     <string name="version_label">Version</string>
-    <string name="version">1.0.1</string>
+    <string name="version">1.1.0</string>
     <string name="contact_label">Contact</string>
     <string name="contact">Dow Kim (dow@isdow.com)</string>
     <string name="web_label">Website</string>

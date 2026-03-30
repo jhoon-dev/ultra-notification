@@ -3,13 +3,13 @@ package com.isdow.apps.ultranoti;
 import android.app.ProgressDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
 import android.os.AsyncTask;
 import android.os.Bundle;
-import android.support.v7.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SearchView;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -23,10 +23,13 @@ import android.widget.TextView;
 import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
 
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class ListViewActivity extends AppCompatActivity {
 
@@ -34,29 +37,30 @@ public class ListViewActivity extends AppCompatActivity {
     private ListView listView;
     private ListViewAdapter adapter;
     private AppTask task;
+    private String searchQuery = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_listview);
 
-        MobileAds.initialize(getApplicationContext(), Constants.ADMOB_ID);
+        MobileAds.initialize(getApplicationContext(), initializationStatus -> {
+            Log.i("Ads", "MobileAds initialized");
+        });
 
-        ad = (AdView) findViewById(R.id.adView1);
+        ad = findViewById(R.id.adView1);
         AdRequest adRequest = new AdRequest.Builder().build();
         ad.loadAd(adRequest);
 
         ad.setAdListener(new AdListener() {
             @Override
             public void onAdLoaded() {
-                // Code to be executed when an ad finishes loading.
                 Log.i("Ads", "onAdLoaded");
             }
 
             @Override
-            public void onAdFailedToLoad(int errorCode) {
-                // Code to be executed when an ad request fails.
-                Log.i("Ads", "onAdFailedToLoad");
+            public void onAdFailedToLoad(LoadAdError adError) {
+                Log.i("Ads", "onAdFailedToLoad " + adError.getMessage());
             }
 
             @Override
@@ -67,15 +71,7 @@ public class ListViewActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onAdLeftApplication() {
-                // Code to be executed when the user has left the app.
-                Log.i("Ads", "onAdLeftApplication");
-            }
-
-            @Override
             public void onAdClosed() {
-                // Code to be executed when when the user is about to return
-                // to the app after tapping on an ad.
                 Log.i("Ads", "onAdClosed");
             }
         });
@@ -119,27 +115,50 @@ public class ListViewActivity extends AppCompatActivity {
         // Inflate the menu items for use in the action bar
         MenuInflater inflater = getMenuInflater();
         inflater.inflate(R.menu.menu, menu);
+
+        MenuItem searchItem = menu.findItem(R.id.action_search);
+        SearchView searchView = (SearchView) searchItem.getActionView();
+        searchView.setQueryHint(getString(R.string.search_apps));
+        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                searchQuery = query == null ? "" : query;
+                adapter.filter(searchQuery);
+                return true;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                searchQuery = newText == null ? "" : newText;
+                adapter.filter(searchQuery);
+                return true;
+            }
+        });
+        searchView.setOnCloseListener(() -> {
+            searchQuery = "";
+            adapter.filter(searchQuery);
+            return false;
+        });
+
         return super.onCreateOptionsMenu(menu);
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         // Handle presses on the action bar items
-        switch (item.getItemId()) {
-            case R.id.setting:
-                Intent intent = new Intent(getApplicationContext(), SettingsActivity.class);
-                startActivity(intent);
-                return true;
-            default:
-                return super.onOptionsItemSelected(item);
+        if (item.getItemId() == R.id.setting) {
+            Intent intent = new Intent(getApplicationContext(), SettingsActivity.class);
+            startActivity(intent);
+            return true;
         }
+        return super.onOptionsItemSelected(item);
     }
 
     private class AppTask extends AsyncTask<Void, Void, Void> {
 
         private ProgressDialog dialog = new ProgressDialog(ListViewActivity.this);
         private PackageManager pm;
-        private List<ResolveInfo> appInfos;
+        private List<PackageInfo> appInfos;
 
         @Override
         protected void onPreExecute() {
@@ -154,9 +173,7 @@ public class ListViewActivity extends AppCompatActivity {
         @Override
         protected Void doInBackground(Void... params) {
             pm = getPackageManager();
-            Intent intent = new Intent(Intent.ACTION_MAIN, null);
-            intent.addCategory(Intent.CATEGORY_LAUNCHER);
-            appInfos = pm.queryIntentActivities(intent, 0);
+            appInfos = pm.getInstalledPackages(PackageManager.GET_META_DATA);
 
             publishProgress();
 
@@ -165,13 +182,27 @@ public class ListViewActivity extends AppCompatActivity {
 
         @Override
         protected void onProgressUpdate(Void... params) {
-            for (ResolveInfo info : appInfos) {
-                ActivityInfo ai = info.activityInfo;
+            Set<String> seenPackages = new HashSet<>();
 
-                if ((ai.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) == 0 && !ai.packageName.equals(getApplicationContext().getPackageName())) {
-                    SharedPreferences pref = getSharedPreferences(Constants.ULTRA_NOTI, MODE_PRIVATE);
-                    adapter.addItem(ai.applicationInfo.loadIcon(pm), ai.loadLabel(pm).toString(), ai.packageName, pref.getBoolean(ai.packageName, false));
+            for (PackageInfo packageInfo : appInfos) {
+                if (packageInfo == null || packageInfo.applicationInfo == null) {
+                    continue;
                 }
+
+                ApplicationInfo appInfo = packageInfo.applicationInfo;
+
+                if (appInfo.packageName.equals(getApplicationContext().getPackageName()) || !seenPackages.add(appInfo.packageName)) {
+                    continue;
+                }
+
+                if (isAndroidSystemApp(appInfo)) {
+                    continue;
+                }
+
+                SharedPreferences pref = getSharedPreferences(Constants.ULTRA_NOTI, MODE_PRIVATE);
+                CharSequence label = appInfo.loadLabel(pm);
+                String title = label != null && label.length() > 0 ? label.toString() : appInfo.packageName;
+                adapter.addItem(appInfo.loadIcon(pm), title, appInfo.packageName, pref.getBoolean(appInfo.packageName, false));
             }
 
             Collections.sort(adapter.getList(), ListViewItem.ALPHA_COMPARATOR);
@@ -180,8 +211,15 @@ public class ListViewActivity extends AppCompatActivity {
         @Override
         protected void onPostExecute(Void result) {
             adapter.notifyDataSetChanged();
+            adapter.filter(searchQuery);
             dialog.dismiss();
             super.onPostExecute(result);
+        }
+
+        private boolean isAndroidSystemApp(ApplicationInfo appInfo) {
+            boolean isSystemApp = (appInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
+            boolean isUpdatedSystemApp = (appInfo.flags & ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0;
+            return isSystemApp || isUpdatedSystemApp;
         }
     }
 }

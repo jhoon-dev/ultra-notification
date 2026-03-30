@@ -18,7 +18,7 @@
     <string name="keyword_summary">푸시 알림을 필터링 할 단어를 입력하세요. (띄어쓰기로 구분) 미입력 시 알림을 필터링하지 않습니다.</string>
     <string name="infomation">애플리케이션 정보</string>
     <string name="version_label">버전</string>
-    <string name="version">1.0.1</string>
+    <string name="version">1.1.0</string>
     <string name="contact_label">문의</string>
     <string name="contact">Dow Kim (dow@isdow.com)</string>
     <string name="web_label">홈페이지</string>

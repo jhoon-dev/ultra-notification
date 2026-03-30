@@ -15,8 +15,8 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Vibrator;
 import android.service.notification.StatusBarNotification;
-import android.support.v7.app.AppCompatActivity;
-import android.support.v7.preference.PreferenceManager;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.preference.PreferenceManager;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
@@ -27,6 +27,7 @@ import android.widget.TextView;
 import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
 
 import java.io.IOException;
@@ -47,28 +48,36 @@ public class NotificationActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
-                | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
-                | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
-                | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
+                | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD);
+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true);
+            setTurnScreenOn(true);
+            setShowWhenLocked(true);
+        } else {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+                    | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
+        }
+
         setContentView(R.layout.activity_notification);
 
-        MobileAds.initialize(getApplicationContext(), Constants.ADMOB_ID);
+        MobileAds.initialize(getApplicationContext(), initializationStatus -> {
+            Log.i("Ads1", "MobileAds initialized");
+        });
 
-        ad = (AdView) findViewById(R.id.adView2);
+        ad = findViewById(R.id.adView2);
         AdRequest adRequest = new AdRequest.Builder().build();
         ad.loadAd(adRequest);
 
         ad.setAdListener(new AdListener() {
             @Override
             public void onAdLoaded() {
-                // Code to be executed when an ad finishes loading.
                 Log.i("Ads1", "onAdLoaded");
             }
 
             @Override
-            public void onAdFailedToLoad(int errorCode) {
-                // Code to be executed when an ad request fails.
-                Log.i("Ads1", "onAdFailedToLoad");
+            public void onAdFailedToLoad(LoadAdError adError) {
+                Log.i("Ads1", "onAdFailedToLoad " + adError.getMessage());
             }
 
             @Override
@@ -79,15 +88,7 @@ public class NotificationActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onAdLeftApplication() {
-                // Code to be executed when the user has left the app.
-                Log.i("Ads1", "onAdLeftApplication");
-            }
-
-            @Override
             public void onAdClosed() {
-                // Code to be executed when when the user is about to return
-                // to the app after tapping on an ad.
                 Log.i("Ads1", "onAdClosed");
             }
         });

@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.isdow.apps.ultranoti">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
+        android:name="androidx.multidex.MultiDexApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -13,7 +14,11 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
-        <activity android:name=".LoadingActivity">
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-4326793059395006~1738182779" />
+
+        <activity android:name=".LoadingActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -21,15 +26,18 @@
         </activity>
 
         <activity android:name=".ListViewActivity"
-            android:label="@string/app_name"/>
+            android:label="@string/app_name"
+            android:exported="false"/>
 
         <activity android:name=".NotificationActivity"
-            android:label="@string/app_name"/>
+            android:label="@string/app_name"
+            android:exported="false"/>
 
         <activity android:name=".SettingsActivity"
             android:label="@string/settings"
             android:theme="@style/AppThemePreference"
-            android:parentActivityName=".ListViewActivity" >
+            android:parentActivityName=".ListViewActivity"
+            android:exported="false">
             <!-- Parent activity meta-data to support 4.0 and lower -->
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
@@ -37,7 +45,8 @@
         </activity>
 
         <service android:name=".NotificationListener"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>

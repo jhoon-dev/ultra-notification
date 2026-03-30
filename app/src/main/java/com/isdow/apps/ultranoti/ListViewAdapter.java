@@ -12,10 +12,12 @@ import android.widget.Switch;
 import android.widget.TextView;
 
 import java.util.ArrayList;
+import java.util.Locale;
 
 public class ListViewAdapter extends BaseAdapter {
 
     private ArrayList<ListViewItem> list = new ArrayList<ListViewItem>();
+    private ArrayList<ListViewItem> allItems = new ArrayList<ListViewItem>();
 
     public ListViewAdapter() {
 
@@ -27,6 +29,7 @@ public class ListViewAdapter extends BaseAdapter {
 
     public void setList(ArrayList<ListViewItem> list) {
         this.list = list;
+        this.allItems = new ArrayList<ListViewItem>(list);
     }
 
     @Override
@@ -100,6 +103,27 @@ public class ListViewAdapter extends BaseAdapter {
         item.setBtn(btn);
 
         list.add(item);
+        allItems.add(item);
+    }
+
+    public void filter(String query) {
+        String normalizedQuery = query == null ? "" : query.trim().toLowerCase(Locale.getDefault());
+
+        list.clear();
+        if (normalizedQuery.isEmpty()) {
+            list.addAll(allItems);
+        } else {
+            for (ListViewItem item : allItems) {
+                String title = item.getTitle() == null ? "" : item.getTitle().toLowerCase(Locale.getDefault());
+                String subTitle = item.getSubTitle() == null ? "" : item.getSubTitle().toLowerCase(Locale.getDefault());
+
+                if (title.contains(normalizedQuery) || subTitle.contains(normalizedQuery)) {
+                    list.add(item);
+                }
+            }
+        }
+
+        notifyDataSetChanged();
     }
 
 }
