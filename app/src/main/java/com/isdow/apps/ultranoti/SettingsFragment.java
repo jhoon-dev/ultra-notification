@@ -5,11 +5,16 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.text.TextUtils;
+import android.util.TypedValue;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
-import android.text.TextUtils;
-import android.util.Log;
+import androidx.recyclerview.widget.RecyclerView;
 
 public class SettingsFragment extends PreferenceFragmentCompat implements SharedPreferences.OnSharedPreferenceChangeListener {
 
@@ -54,6 +59,29 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
     }
 
     @Override
+    public void onViewCreated(View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        RecyclerView listView = getListView();
+        listView.setPadding(0, listView.getPaddingTop(), 0, listView.getPaddingBottom());
+        listView.setClipToPadding(false);
+        listView.addOnChildAttachStateChangeListener(new RecyclerView.OnChildAttachStateChangeListener() {
+            @Override
+            public void onChildViewAttachedToWindow(View child) {
+                applyCompactStartPadding(child);
+            }
+
+            @Override
+            public void onChildViewDetachedFromWindow(View child) {
+            }
+        });
+
+        for (int i = 0; i < listView.getChildCount(); i++) {
+            applyCompactStartPadding(listView.getChildAt(i));
+        }
+    }
+
+    @Override
     public void onPause() {
         super.onPause();
         getPreferenceScreen().getSharedPreferences().unregisterOnSharedPreferenceChangeListener(this);
@@ -71,6 +99,35 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
                 pref_keyword.setSummary(keyword_summary);
             }
         }
+    }
+
+    private void applyCompactStartPadding(View child) {
+        int horizontalPadding = dpToPx(8);
+        child.setPaddingRelative(horizontalPadding, child.getPaddingTop(), horizontalPadding, child.getPaddingBottom());
+
+        View iconFrame = child.findViewById(android.R.id.icon_frame);
+        if (iconFrame != null) {
+            ViewGroup.LayoutParams params = iconFrame.getLayoutParams();
+            if (params != null) {
+                params.width = 0;
+                iconFrame.setLayoutParams(params);
+            }
+            iconFrame.setPadding(0, iconFrame.getPaddingTop(), 0, iconFrame.getPaddingBottom());
+        }
+
+        TextView titleView = child.findViewById(android.R.id.title);
+        if (titleView != null) {
+            titleView.setPaddingRelative(0, titleView.getPaddingTop(), titleView.getPaddingEnd(), titleView.getPaddingBottom());
+        }
+
+        TextView summaryView = child.findViewById(android.R.id.summary);
+        if (summaryView != null) {
+            summaryView.setPaddingRelative(0, summaryView.getPaddingTop(), summaryView.getPaddingEnd(), summaryView.getPaddingBottom());
+        }
+    }
+
+    private int dpToPx(int dp) {
+        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, getResources().getDisplayMetrics());
     }
 
 }
