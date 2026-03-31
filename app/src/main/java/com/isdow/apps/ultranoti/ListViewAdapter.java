@@ -12,6 +12,7 @@ import android.widget.Switch;
 import android.widget.TextView;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Locale;
 
 public class ListViewAdapter extends BaseAdapter {
@@ -104,11 +105,13 @@ public class ListViewAdapter extends BaseAdapter {
 
         list.add(item);
         allItems.add(item);
+        sortItems();
     }
 
     public void filter(String query) {
         String normalizedQuery = query == null ? "" : query.trim().toLowerCase(Locale.getDefault());
 
+        sortItems();
         list.clear();
         if (normalizedQuery.isEmpty()) {
             list.addAll(allItems);
@@ -124,6 +127,11 @@ public class ListViewAdapter extends BaseAdapter {
         }
 
         notifyDataSetChanged();
+    }
+
+    private void sortItems() {
+        Collections.sort(allItems, ListViewItem.ALPHA_COMPARATOR);
+        Collections.sort(list, ListViewItem.ALPHA_COMPARATOR);
     }
 
 }
