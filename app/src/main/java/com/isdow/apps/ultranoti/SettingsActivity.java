@@ -6,6 +6,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.media.AudioManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
 import android.text.TextUtils;
@@ -160,7 +161,12 @@ public class SettingsActivity extends AppCompatActivity {
 
     private void updateVersionSummary() {
         try {
-            PackageInfo packageInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
+            PackageInfo packageInfo;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                packageInfo = getPackageManager().getPackageInfo(getPackageName(), PackageManager.PackageInfoFlags.of(0));
+            } else {
+                packageInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
+            }
             versionSummary.setText(packageInfo.versionName);
         } catch (PackageManager.NameNotFoundException e) {
             versionSummary.setText(R.string.version);

@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.TypedValue;
@@ -43,7 +44,12 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
         }
 
         try {
-            PackageInfo pi = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
+            PackageInfo pi;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pi = context.getPackageManager().getPackageInfo(context.getPackageName(), PackageManager.PackageInfoFlags.of(0));
+            } else {
+                pi = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
+            }
             Preference pref_version = findPreference(Constants.PREF_VERSION);
             pref_version.setSummary(pi.versionName);
         } catch (PackageManager.NameNotFoundException e) {

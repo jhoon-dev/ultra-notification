@@ -8,11 +8,14 @@ import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
+import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Build;
+import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.service.notification.StatusBarNotification;
 import androidx.appcompat.app.AppCompatActivity;
@@ -177,7 +180,10 @@ public class NotificationActivity extends AppCompatActivity {
             final AudioManager audioManager = (AudioManager)getSystemService(Context.AUDIO_SERVICE);
             audioManager.setStreamVolume(AudioManager.STREAM_ALARM, volume, 0);
             if (audioManager.getStreamVolume(AudioManager.STREAM_ALARM) != 0) {
-                player.setAudioStreamType(AudioManager.STREAM_ALARM);
+                player.setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build());
                 player.setLooping(true);
                 try {
                     player.prepare();
@@ -193,7 +199,11 @@ public class NotificationActivity extends AppCompatActivity {
         if (vibrate) {
             long[] pattern = {0, 1000, 300};
             vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
-            vibrator.vibrate(pattern, 0);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                vibrator.vibrate(VibrationEffect.createWaveform(pattern, 0));
+            } else {
+                vibrator.vibrate(pattern, 0);
+            }
         }
     }
 
