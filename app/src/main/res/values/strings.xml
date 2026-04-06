@@ -20,10 +20,16 @@
     <string name="app_enabled_summary">Alerts from this app can trigger Ultra Notification.</string>
     <string name="app_disabled_summary">This app is off. Ultra Notification will ignore its alerts.</string>
     <string name="app_settings_mode">Mode</string>
+    <string name="app_settings_actions">Actions</string>
+    <string name="app_settings_reset">Reset app settings</string>
+    <string name="app_settings_reset_summary">Remove custom options for this app and go back to the global defaults.</string>
+    <string name="app_settings_reset_summary_disabled">This app is already using the global defaults.</string>
+    <string name="app_settings_reset_confirm">Reset the custom settings for this app and use the global defaults again?</string>
     <string name="use_default_settings">Use default settings</string>
     <string name="use_default_settings_summary">Follow the main settings screen for alarm, vibration, volume, and keywords.</string>
     <string name="app_settings_use_default_summary">Using the global keyword setting from the main settings screen.</string>
     <string name="app_keyword_empty_summary">No keyword filter. Alerts from this app will always trigger when enabled.</string>
+    <string name="app_custom_badge">Custom</string>
     <string name="search_apps">Search apps</string>
     <string name="done">Done</string>
     <string name="notification">Notification</string>

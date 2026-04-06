@@ -51,6 +51,7 @@ public class ListViewAdapter extends BaseAdapter {
 
         ImageView icon = (ImageView) convertView.findViewById(R.id.icon);
         TextView title = (TextView) convertView.findViewById(R.id.title);
+        TextView configBadge = (TextView) convertView.findViewById(R.id.configBadge);
         TextView subTitle = (TextView) convertView.findViewById(R.id.subTitle);
         SwitchCompat btn = (SwitchCompat) convertView.findViewById(R.id.btn);
 
@@ -78,6 +79,8 @@ public class ListViewAdapter extends BaseAdapter {
 
         icon.setImageDrawable(listViewItem.getIcon());
         title.setText(listViewItem.getTitle());
+        boolean hasOverride = AppSettings.hasOverride(context, listViewItem.getSubTitle());
+        configBadge.setVisibility(hasOverride ? View.VISIBLE : View.GONE);
         subTitle.setText(listViewItem.getSubTitle());
         btn.setChecked(listViewItem.getBtn());
 

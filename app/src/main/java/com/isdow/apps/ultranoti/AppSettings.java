@@ -71,6 +71,14 @@ public final class AppSettings {
                 .apply();
     }
 
+    public static boolean hasOverride(Context context, String packageName) {
+        if (TextUtils.isEmpty(packageName)) {
+            return false;
+        }
+        SharedPreferences appPreferences = context.getSharedPreferences(Constants.ULTRA_NOTI, Context.MODE_PRIVATE);
+        return appPreferences.getBoolean(buildAppKey(Constants.APP_OVERRIDE_PREFIX, packageName), false);
+    }
+
     public static void clearOverride(Context context, String packageName) {
         SharedPreferences appPreferences = context.getSharedPreferences(Constants.ULTRA_NOTI, Context.MODE_PRIVATE);
         appPreferences.edit()

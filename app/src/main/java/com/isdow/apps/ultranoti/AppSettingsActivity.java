@@ -30,6 +30,7 @@ public class AppSettingsActivity extends AppCompatActivity {
     private SwitchCompat vibrateSwitch;
     private TextView keywordSummary;
     private TextView packageSummary;
+    private TextView resetSummary;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,6 +61,7 @@ public class AppSettingsActivity extends AppCompatActivity {
         volumeSection = findViewById(R.id.volumeSection);
         vibrateSwitch = findViewById(R.id.vibrateSwitch);
         keywordSummary = findViewById(R.id.keywordSummary);
+        resetSummary = findViewById(R.id.resetSummary);
 
         packageSummary.setText(packageName);
         bindControls();
@@ -142,6 +144,8 @@ public class AppSettingsActivity extends AppCompatActivity {
                 showKeywordDialog();
             }
         });
+
+        findViewById(R.id.resetRow).setOnClickListener(v -> showResetDialog());
     }
 
     private void refreshUi() {
@@ -178,6 +182,25 @@ public class AppSettingsActivity extends AppCompatActivity {
         updateVolumeSummary(volumeSeekBar.getProgress());
         updateKeywordSummary(settings.keyword, useDefaultSettings);
         updateEnabledState(isEnabled, useDefaultSettings, settings.alarm);
+        resetSummary.setText(useDefaultSettings
+                ? R.string.app_settings_reset_summary_disabled
+                : R.string.app_settings_reset_summary);
+    }
+
+    private void showResetDialog() {
+        if (!AppSettings.hasOverride(this, packageName)) {
+            return;
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.app_settings_reset)
+                .setMessage(R.string.app_settings_reset_confirm)
+                .setPositiveButton(R.string.done, (dialog, which) -> {
+                    AppSettings.clearOverride(this, packageName);
+                    refreshUi();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private void showKeywordDialog() {
@@ -211,6 +234,9 @@ public class AppSettingsActivity extends AppCompatActivity {
         findViewById(R.id.keywordRow).setEnabled(detailControlsEnabled);
         findViewById(R.id.keywordRow).setAlpha(detailControlsEnabled ? 1f : 0.45f);
         updateVolumeEnabledState(appEnabled, alarmEnabled, useDefaultSettings);
+        boolean hasOverride = AppSettings.hasOverride(this, packageName);
+        findViewById(R.id.resetRow).setEnabled(hasOverride);
+        findViewById(R.id.resetRow).setAlpha(hasOverride ? 1f : 0.45f);
     }
 
     private void updateVolumeEnabledState(boolean appEnabled, boolean alarmEnabled, boolean useDefaultSettings) {
