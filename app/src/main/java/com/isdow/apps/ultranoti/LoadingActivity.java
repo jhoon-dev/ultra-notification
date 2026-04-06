@@ -1,13 +1,17 @@
 package com.isdow.apps.ultranoti;
 
 import android.Manifest;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.provider.Settings;
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
@@ -21,7 +25,9 @@ import java.util.Set;
 public class LoadingActivity extends AppCompatActivity {
 
     private static final int PERMISSION_REQUEST_CODE = 100;
+    private static final int BATTERY_OPTIMIZATION_REQUEST_CODE = 101;
     private static final String PREF_POST_NOTIFICATIONS_REQUESTED = "post_notifications_requested";
+    private static final String PREF_BATTERY_OPTIMIZATION_PROMPT_VERSION = "battery_optimization_prompt_version";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,11 +45,13 @@ public class LoadingActivity extends AppCompatActivity {
     }
 
     private void checkPermissionsAndProceed() {
+        // 1. Notification Access
         if (!isNotiPermissionAllowed()) {
             showNotiAccessDialog();
             return;
         }
 
+        // 2. POST_NOTIFICATIONS for Android 13+
         if (needsPostNotificationsPermission() && !hasPostNotificationsPermission()) {
             if (hasRequestedPostNotificationsPermission()) {
                 showPostNotificationsDialog();
@@ -53,30 +61,25 @@ public class LoadingActivity extends AppCompatActivity {
             return;
         }
 
+        if (shouldRecommendBatteryOptimizationExemption()) {
+                showBatteryOptimizationDialog();
+                return;
+        }
+
         proceedToMain();
     }
 
     private void showNotiAccessDialog() {
-        AlertDialog alertDialog = new AlertDialog.Builder(LoadingActivity.this).create();
-        alertDialog.setTitle(getResources().getString(R.string.noti_access));
-        alertDialog.setMessage(getResources().getString(R.string.noti_msg));
-        alertDialog.setCancelable(false);
-        alertDialog.setButton(AlertDialog.BUTTON_POSITIVE, getResources().getString(R.string.noti_go),
-                new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int id) {
-                        dialog.dismiss();
-                        Intent intent = new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS");
-                        startActivity(intent);
-                    }
-                });
-        alertDialog.setButton(AlertDialog.BUTTON_NEGATIVE, getResources().getString(R.string.noti_cancel),
-                new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int id) {
-                        dialog.dismiss();
-                        finish();
-                    }
-                });
-        alertDialog.show();
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.noti_access)
+                .setMessage(R.string.noti_msg)
+                .setCancelable(false)
+                .setPositiveButton(R.string.noti_go, (dialog, id) -> {
+                    Intent intent = new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS");
+                    startActivity(intent);
+                })
+                .setNegativeButton(R.string.noti_cancel, (dialog, id) -> finish())
+                .show();
     }
 
     private boolean needsPostNotificationsPermission() {
@@ -106,46 +109,79 @@ public class LoadingActivity extends AppCompatActivity {
     }
 
     private void showPostNotificationsDialog() {
-        AlertDialog alertDialog = new AlertDialog.Builder(LoadingActivity.this).create();
-        alertDialog.setTitle(getString(R.string.post_noti_access));
-        alertDialog.setMessage(getString(R.string.post_noti_msg));
-        alertDialog.setCancelable(false);
-        alertDialog.setButton(
-                AlertDialog.BUTTON_POSITIVE,
-                getString(R.string.post_noti_go),
-                new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        dialog.dismiss();
-                        Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                                .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.post_noti_access)
+                .setMessage(R.string.post_noti_msg)
+                .setCancelable(false)
+                .setPositiveButton(R.string.post_noti_go, (dialog, which) -> {
+                    Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                    startActivity(intent);
+                })
+                .setNegativeButton(R.string.noti_cancel, (dialog, which) -> finish())
+                .show();
+    }
+
+    private void showBatteryOptimizationDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.battery_opt_title)
+                .setMessage(R.string.battery_opt_msg)
+                .setCancelable(false)
+                .setPositiveButton(R.string.noti_go, (dialog, id) -> {
+                    markBatteryOptimizationPromptShown();
+                    try {
+                        Intent intent = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+                        startActivity(intent);
+                    } catch (Exception e) {
+                        Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                        intent.setData(Uri.parse("package:" + getPackageName()));
                         startActivity(intent);
                     }
-                }
-        );
-        alertDialog.setButton(
-                AlertDialog.BUTTON_NEGATIVE,
-                getString(R.string.noti_cancel),
-                new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        dialog.dismiss();
-                        finish();
-                    }
-                }
-        );
-        alertDialog.show();
+                })
+                .setNegativeButton(R.string.battery_opt_skip, (dialog, id) -> {
+                    markBatteryOptimizationPromptShown();
+                    proceedToMain();
+                })
+                .show();
+    }
+
+    private boolean shouldRecommendBatteryOptimizationExemption() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            return false;
+        }
+
+        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        if (pm == null || pm.isIgnoringBatteryOptimizations(getPackageName())) {
+            return false;
+        }
+
+        String promptedVersion = getSharedPreferences(Constants.ULTRA_NOTI, MODE_PRIVATE)
+                .getString(PREF_BATTERY_OPTIMIZATION_PROMPT_VERSION, "");
+        return !getCurrentVersionName().equals(promptedVersion);
+    }
+
+    private void markBatteryOptimizationPromptShown() {
+        getSharedPreferences(Constants.ULTRA_NOTI, MODE_PRIVATE)
+                .edit()
+                .putString(PREF_BATTERY_OPTIMIZATION_PROMPT_VERSION, getCurrentVersionName())
+                .apply();
+    }
+
+    private String getCurrentVersionName() {
+        try {
+            PackageInfo packageInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return packageInfo.versionName == null ? "" : packageInfo.versionName;
+        } catch (PackageManager.NameNotFoundException e) {
+            return "";
+        }
     }
 
     private void proceedToMain() {
-        new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                if (!isFinishing()) {
-                    Intent intent = new Intent(getApplicationContext(), ListViewActivity.class);
-                    startActivity(intent);
-                    finish();
-                }
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (!isFinishing()) {
+                Intent intent = new Intent(getApplicationContext(), ListViewActivity.class);
+                startActivity(intent);
+                finish();
             }
         }, 500);
     }
@@ -154,11 +190,15 @@ public class LoadingActivity extends AppCompatActivity {
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == PERMISSION_REQUEST_CODE) {
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                proceedToMain();
-            } else {
-                showPostNotificationsDialog();
-            }
+            checkPermissionsAndProceed();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == BATTERY_OPTIMIZATION_REQUEST_CODE) {
+            checkPermissionsAndProceed();
         }
     }
 
@@ -173,5 +213,4 @@ public class LoadingActivity extends AppCompatActivity {
         }
         return false;
     }
-
 }

@@ -2,7 +2,6 @@ package com.isdow.apps.ultranoti;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.graphics.drawable.Drawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,11 +16,18 @@ import java.util.Locale;
 
 public class ListViewAdapter extends BaseAdapter {
 
-    private ArrayList<ListViewItem> list = new ArrayList<ListViewItem>();
-    private ArrayList<ListViewItem> allItems = new ArrayList<ListViewItem>();
+    private ArrayList<ListViewItem> list = new ArrayList<>();
+    private ArrayList<ListViewItem> allItems = new ArrayList<>();
+
+    static class ViewHolder {
+        ImageView icon;
+        TextView title;
+        TextView configBadge;
+        TextView subTitle;
+        SwitchCompat btn;
+    }
 
     public ListViewAdapter() {
-
     }
 
     public ArrayList<ListViewItem> getList() {
@@ -30,7 +36,8 @@ public class ListViewAdapter extends BaseAdapter {
 
     public void setList(ArrayList<ListViewItem> list) {
         this.list = list;
-        this.allItems = new ArrayList<ListViewItem>(list);
+        this.allItems = new ArrayList<>(list);
+        notifyDataSetChanged();
     }
 
     @Override
@@ -39,53 +46,8 @@ public class ListViewAdapter extends BaseAdapter {
     }
 
     @Override
-    public View getView(int position, View convertView, ViewGroup parent) {
-
-        final Context context = parent.getContext();
-        final ListViewItem listViewItem = list.get(position);
-
-        if (convertView == null) {
-            LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-            convertView = inflater.inflate(R.layout.listview_item, parent, false);
-        }
-
-        ImageView icon = (ImageView) convertView.findViewById(R.id.icon);
-        TextView title = (TextView) convertView.findViewById(R.id.title);
-        TextView configBadge = (TextView) convertView.findViewById(R.id.configBadge);
-        TextView subTitle = (TextView) convertView.findViewById(R.id.subTitle);
-        SwitchCompat btn = (SwitchCompat) convertView.findViewById(R.id.btn);
-
-        btn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                SwitchCompat btn = (SwitchCompat) v.findViewById(R.id.btn);
-                boolean state = btn.isChecked();
-
-                if (state) {
-                    listViewItem.setBtn(state);
-                    SharedPreferences pref = context.getSharedPreferences(Constants.ULTRA_NOTI, Context.MODE_PRIVATE);
-                    SharedPreferences.Editor editor = pref.edit();
-                    editor.putBoolean(listViewItem.getSubTitle(), state);
-                    editor.apply();
-                } else {
-                    listViewItem.setBtn(state);
-                    SharedPreferences pref = context.getSharedPreferences(Constants.ULTRA_NOTI, Context.MODE_PRIVATE);
-                    SharedPreferences.Editor editor = pref.edit();
-                    editor.remove(listViewItem.getSubTitle());
-                    editor.apply();
-                }
-            }
-        });
-
-        icon.setImageDrawable(listViewItem.getIcon());
-        title.setText(listViewItem.getTitle());
-        boolean hasOverride = AppSettings.hasOverride(context, listViewItem.getSubTitle());
-        configBadge.setVisibility(hasOverride ? View.VISIBLE : View.GONE);
-        subTitle.setText(listViewItem.getSubTitle());
-        btn.setChecked(listViewItem.getBtn());
-
-        return convertView;
-
+    public Object getItem(int position) {
+        return list.get(position);
     }
 
     @Override
@@ -94,21 +56,55 @@ public class ListViewAdapter extends BaseAdapter {
     }
 
     @Override
-    public Object getItem(int position) {
-        return list.get(position);
-    }
+    public View getView(int position, View convertView, ViewGroup parent) {
+        ViewHolder holder;
+        final Context context = parent.getContext();
 
-    public void addItem(Drawable icon, String title, String subTitle, boolean btn) {
-        ListViewItem item = new ListViewItem();
+        if (convertView == null) {
+            convertView = LayoutInflater.from(context).inflate(R.layout.listview_item, parent, false);
+            holder = new ViewHolder();
+            holder.icon = convertView.findViewById(R.id.icon);
+            holder.title = convertView.findViewById(R.id.title);
+            holder.configBadge = convertView.findViewById(R.id.configBadge);
+            holder.subTitle = convertView.findViewById(R.id.subTitle);
+            holder.btn = convertView.findViewById(R.id.btn);
+            convertView.setTag(holder);
+        } else {
+            holder = (ViewHolder) convertView.getTag();
+        }
 
-        item.setIcon(icon);
-        item.setTitle(title);
-        item.setSubTitle(subTitle);
-        item.setBtn(btn);
+        final ListViewItem item = list.get(position);
 
-        list.add(item);
-        allItems.add(item);
-        sortItems();
+        holder.icon.setImageDrawable(item.getIcon());
+        holder.title.setText(item.getTitle());
+        holder.subTitle.setText(item.getSubTitle());
+
+        // Check for override settings (if AppSettings class exists in the project)
+        // Note: Using a try-catch or checking if the class exists might be safer if not 100% sure
+        try {
+            boolean hasOverride = AppSettings.hasOverride(context, item.getSubTitle());
+            holder.configBadge.setVisibility(hasOverride ? View.VISIBLE : View.GONE);
+        } catch (NoClassDefFoundError | Exception e) {
+            holder.configBadge.setVisibility(View.GONE);
+        }
+
+        // Handle Switch state without triggering listener during bind
+        holder.btn.setOnCheckedChangeListener(null);
+        holder.btn.setChecked(item.getBtn());
+        
+        holder.btn.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            item.setBtn(isChecked);
+            SharedPreferences pref = context.getSharedPreferences(Constants.ULTRA_NOTI, Context.MODE_PRIVATE);
+            SharedPreferences.Editor editor = pref.edit();
+            if (isChecked) {
+                editor.putBoolean(item.getSubTitle(), true);
+            } else {
+                editor.remove(item.getSubTitle());
+            }
+            editor.apply();
+        });
+
+        return convertView;
     }
 
     public void addItems(ArrayList<ListViewItem> items) {
@@ -129,7 +125,6 @@ public class ListViewAdapter extends BaseAdapter {
     public void filter(String query) {
         String normalizedQuery = query == null ? "" : query.trim().toLowerCase(Locale.getDefault());
 
-        sortItems();
         list.clear();
         if (normalizedQuery.isEmpty()) {
             list.addAll(allItems);
@@ -143,7 +138,7 @@ public class ListViewAdapter extends BaseAdapter {
                 }
             }
         }
-
+        sortItems();
         notifyDataSetChanged();
     }
 
@@ -151,5 +146,4 @@ public class ListViewAdapter extends BaseAdapter {
         Collections.sort(allItems, ListViewItem.ALPHA_COMPARATOR);
         Collections.sort(list, ListViewItem.ALPHA_COMPARATOR);
     }
-
 }

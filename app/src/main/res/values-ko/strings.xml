@@ -50,4 +50,7 @@
     <string name="contact">Dow Kim (dow@isdow.com)</string>
     <string name="web_label">홈페이지</string>
     <string name="web">https://isdow.com</string>
+    <string name="battery_opt_title">배터리 최적화 제외</string>
+    <string name="battery_opt_msg">절전 상태에서도 울트라노티가 안정적으로 동작하도록 배터리 최적화 대상에서 제외하는 것을 권장합니다.</string>
+    <string name="battery_opt_skip">나중에</string>
 </resources>

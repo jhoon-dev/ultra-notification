@@ -50,4 +50,7 @@
     <string name="contact">Dow Kim (dow@isdow.com)</string>
     <string name="web_label">Website</string>
     <string name="web">https://isdow.com</string>
+    <string name="battery_opt_title">Battery Optimization</string>
+    <string name="battery_opt_msg">To ensure Ultra Notification works reliably even in sleep mode, please exclude it from battery optimization.</string>
+    <string name="battery_opt_skip">Not now</string>
 </resources>

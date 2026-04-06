@@ -107,7 +107,8 @@ public class AppSettingsActivity extends AppCompatActivity {
             appPreferences.edit()
                     .putBoolean(AppSettings.buildAppKey(Constants.APP_ALARM_PREFIX, packageName), isChecked)
                     .apply();
-            updateVolumeEnabledState(true, isChecked, false);
+            boolean appEnabled = appPreferences.getBoolean(packageName, false);
+            updateVolumeEnabledState(appEnabled, isChecked, false);
         });
 
         vibrateSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
