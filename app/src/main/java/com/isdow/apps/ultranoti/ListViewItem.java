@@ -11,6 +11,7 @@ public class ListViewItem {
     private String title;
     private String subTitle;
     private boolean btn;
+    private boolean hasCustomSettings;
 
     public Drawable getIcon() {
         return icon;
@@ -42,6 +43,14 @@ public class ListViewItem {
 
     public void setBtn(boolean btn) {
         this.btn = btn;
+    }
+
+    public boolean hasCustomSettings() {
+        return hasCustomSettings;
+    }
+
+    public void setHasCustomSettings(boolean hasCustomSettings) {
+        this.hasCustomSettings = hasCustomSettings;
     }
 
     public static final Comparator<ListViewItem> ALPHA_COMPARATOR = new Comparator<ListViewItem>() {

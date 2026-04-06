@@ -152,6 +152,9 @@ public class ListViewActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         backgroundExecutor.shutdownNow();
+        if (ad != null) {
+            ad.destroy();
+        }
     }
 
     private void loadInstalledApps() {
@@ -180,6 +183,7 @@ public class ListViewActivity extends AppCompatActivity {
                 item.setTitle(title);
                 item.setSubTitle(appInfo.packageName);
                 item.setBtn(pref.getBoolean(appInfo.packageName, false));
+                item.setHasCustomSettings(AppSettings.hasOverride(ListViewActivity.this, appInfo.packageName));
                 items.add(item);
             }
 

@@ -79,14 +79,7 @@ public class ListViewAdapter extends BaseAdapter {
         holder.title.setText(item.getTitle());
         holder.subTitle.setText(item.getSubTitle());
 
-        // Check for override settings (if AppSettings class exists in the project)
-        // Note: Using a try-catch or checking if the class exists might be safer if not 100% sure
-        try {
-            boolean hasOverride = AppSettings.hasOverride(context, item.getSubTitle());
-            holder.configBadge.setVisibility(hasOverride ? View.VISIBLE : View.GONE);
-        } catch (NoClassDefFoundError | Exception e) {
-            holder.configBadge.setVisibility(View.GONE);
-        }
+        holder.configBadge.setVisibility(item.hasCustomSettings() ? View.VISIBLE : View.GONE);
 
         // Handle Switch state without triggering listener during bind
         holder.btn.setOnCheckedChangeListener(null);
@@ -118,6 +111,7 @@ public class ListViewAdapter extends BaseAdapter {
         SharedPreferences pref = context.getSharedPreferences(Constants.ULTRA_NOTI, Context.MODE_PRIVATE);
         for (ListViewItem item : allItems) {
             item.setBtn(pref.getBoolean(item.getSubTitle(), false));
+            item.setHasCustomSettings(AppSettings.hasOverride(context, item.getSubTitle()));
         }
         notifyDataSetChanged();
     }
