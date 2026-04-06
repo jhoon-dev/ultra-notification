@@ -50,15 +50,17 @@ public class NotificationActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
-                | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD);
-
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {
+        
+        // Modern way to show activity over lock screen and turn screen on
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true);
             setTurnScreenOn(true);
-            setShowWhenLocked(true);
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                    | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD);
         } else {
-            getWindow().addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                    | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
+                    | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
                     | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
         }
 
@@ -85,8 +87,6 @@ public class NotificationActivity extends AppCompatActivity {
 
             @Override
             public void onAdOpened() {
-                // Code to be executed when an ad opens an overlay that
-                // covers the screen.
                 Log.i("Ads1", "onAdOpened");
             }
 
@@ -108,13 +108,18 @@ public class NotificationActivity extends AppCompatActivity {
 
         Intent intent = getIntent();
         StatusBarNotification sbn = intent.getParcelableExtra(Constants.SBN_EXTRAS);
+        if (sbn == null) { finish(); return; }
+
         String packageName = sbn.getPackageName();
         Notification nc = sbn.getNotification();
+        if (nc == null) { finish(); return; }
+
         final PendingIntent pi = nc.contentIntent;
 
         Bundle extras = nc.extras;
+        if (extras == null) { finish(); return; }
+
         String title = extras.getString(Notification.EXTRA_TITLE);
-        Drawable largeIcon = extras.getParcelable(Notification.EXTRA_LARGE_ICON);
         CharSequence text = extras.getCharSequence(Notification.EXTRA_TEXT);
         CharSequence subText = extras.getCharSequence(Notification.EXTRA_SUB_TEXT);
 
@@ -127,27 +132,40 @@ public class NotificationActivity extends AppCompatActivity {
             e.printStackTrace();
         }
 
-        String cont = "";
-
-        if (title != null) cont = title;
-        if (text != null) cont = cont + "\n" + text;
-        if (subText != null) cont = cont + "\n" + subText;
+        StringBuilder cont = new StringBuilder();
+        if (title != null) cont.append(title);
+        if (text != null) {
+            if (cont.length() > 0) cont.append("\n");
+            cont.append(text);
+        }
+        if (subText != null) {
+            if (cont.length() > 0) cont.append("\n");
+            cont.append(subText);
+        }
 
         noti_appIcon.setImageDrawable(appIcon);
         noti_appName.setText(appName);
-        noti_text.setText(cont);
+        noti_text.setText(cont.toString());
         btn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 try {
                     stopNotification();
-                    pi.send();
+                    if (pi != null) {
+                        pi.send();
+                    }
                     finish();
                 } catch (PendingIntent.CanceledException e) {
                     e.printStackTrace();
                 }
             }
         });
+    }
+
+    @Override
+    protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        stopNotification();
     }
 
     @Override
@@ -165,51 +183,53 @@ public class NotificationActivity extends AppCompatActivity {
 
         if (alarm) {
             Uri alert = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+            if (alert == null) {
+                alert = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+            }
+            
             player = new MediaPlayer();
             try {
                 player.setDataSource(this, alert);
-            } catch (IllegalArgumentException e) {
-                e.printStackTrace();
-            } catch (SecurityException e) {
-                e.printStackTrace();
-            } catch (IllegalStateException e) {
-                e.printStackTrace();
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-            final AudioManager audioManager = (AudioManager)getSystemService(Context.AUDIO_SERVICE);
-            audioManager.setStreamVolume(AudioManager.STREAM_ALARM, volume, 0);
-            if (audioManager.getStreamVolume(AudioManager.STREAM_ALARM) != 0) {
+                final AudioManager audioManager = (AudioManager)getSystemService(Context.AUDIO_SERVICE);
+                audioManager.setStreamVolume(AudioManager.STREAM_ALARM, volume, 0);
+                
                 player.setAudioAttributes(new AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_ALARM)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                         .build());
                 player.setLooping(true);
-                try {
-                    player.prepare();
-                } catch (IllegalStateException e) {
-                    e.printStackTrace();
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
+                player.prepare();
                 player.start();
+            } catch (IOException | IllegalArgumentException | SecurityException | IllegalStateException e) {
+                e.printStackTrace();
             }
         }
 
         if (vibrate) {
             long[] pattern = {0, 1000, 300};
             vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                vibrator.vibrate(VibrationEffect.createWaveform(pattern, 0));
-            } else {
-                vibrator.vibrate(pattern, 0);
+            if (vibrator != null) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    vibrator.vibrate(VibrationEffect.createWaveform(pattern, 0));
+                } else {
+                    vibrator.vibrate(pattern, 0);
+                }
             }
         }
     }
 
     private void stopNotification() {
-        if (player != null && player.isPlaying()) player.stop();
-        if (vibrator != null) vibrator.cancel();
+        if (player != null) {
+            if (player.isPlaying()) {
+                player.stop();
+            }
+            player.release();
+            player = null;
+        }
+        if (vibrator != null) {
+            vibrator.cancel();
+            vibrator = null;
+        }
     }
 
 }

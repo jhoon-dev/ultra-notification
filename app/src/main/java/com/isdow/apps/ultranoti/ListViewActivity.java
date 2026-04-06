@@ -17,7 +17,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ListView;
-import android.widget.Switch;
+import androidx.appcompat.widget.SwitchCompat;
 import android.widget.TextView;
 
 import com.google.android.gms.ads.AdListener;
@@ -26,6 +26,7 @@ import com.google.android.gms.ads.AdView;
 import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -88,7 +89,7 @@ public class ListViewActivity extends AppCompatActivity {
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
 
                 ListViewItem item = (ListViewItem) adapter.getItem(position);
-                Switch btn = (Switch) view.findViewById(R.id.btn);
+                SwitchCompat btn = (SwitchCompat) view.findViewById(R.id.btn);
                 TextView subTitle = (TextView) view.findViewById(R.id.subTitle);
 
                 if (btn.isChecked()) {
@@ -168,31 +169,33 @@ public class ListViewActivity extends AppCompatActivity {
             PackageManager pm = getPackageManager();
             List<PackageInfo> appInfos = pm.getInstalledPackages(PackageManager.GET_META_DATA);
             Set<String> seenPackages = new HashSet<>();
+            SharedPreferences pref = getSharedPreferences(Constants.ULTRA_NOTI, MODE_PRIVATE);
+            String myPackageName = getApplicationContext().getPackageName();
+
+            ArrayList<ListViewItem> items = new ArrayList<>();
+            for (PackageInfo packageInfo : appInfos) {
+                if (packageInfo == null || packageInfo.applicationInfo == null) continue;
+
+                ApplicationInfo appInfo = packageInfo.applicationInfo;
+
+                if (appInfo.packageName.equals(myPackageName) || !seenPackages.add(appInfo.packageName)) continue;
+                if (isAndroidSystemApp(appInfo)) continue;
+
+                CharSequence label = appInfo.loadLabel(pm);
+                String title = label != null && label.length() > 0 ? label.toString() : appInfo.packageName;
+
+                ListViewItem item = new ListViewItem();
+                item.setIcon(appInfo.loadIcon(pm));
+                item.setTitle(title);
+                item.setSubTitle(appInfo.packageName);
+                item.setBtn(pref.getBoolean(appInfo.packageName, false));
+                items.add(item);
+            }
+
+            Collections.sort(items, ListViewItem.ALPHA_COMPARATOR);
 
             runOnUiThread(() -> {
-                for (PackageInfo packageInfo : appInfos) {
-                    if (packageInfo == null || packageInfo.applicationInfo == null) {
-                        continue;
-                    }
-
-                    ApplicationInfo appInfo = packageInfo.applicationInfo;
-
-                    if (appInfo.packageName.equals(getApplicationContext().getPackageName()) || !seenPackages.add(appInfo.packageName)) {
-                        continue;
-                    }
-
-                    if (isAndroidSystemApp(appInfo)) {
-                        continue;
-                    }
-
-                    SharedPreferences pref = getSharedPreferences(Constants.ULTRA_NOTI, MODE_PRIVATE);
-                    CharSequence label = appInfo.loadLabel(pm);
-                    String title = label != null && label.length() > 0 ? label.toString() : appInfo.packageName;
-                    adapter.addItem(appInfo.loadIcon(pm), title, appInfo.packageName, pref.getBoolean(appInfo.packageName, false));
-                }
-
-                Collections.sort(adapter.getList(), ListViewItem.ALPHA_COMPARATOR);
-                adapter.notifyDataSetChanged();
+                adapter.addItems(items);
                 adapter.filter(searchQuery);
                 dismissLoadingDialog();
             });

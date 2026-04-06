@@ -8,7 +8,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.ImageView;
-import android.widget.Switch;
+import androidx.appcompat.widget.SwitchCompat;
 import android.widget.TextView;
 
 import java.util.ArrayList;
@@ -52,12 +52,12 @@ public class ListViewAdapter extends BaseAdapter {
         ImageView icon = (ImageView) convertView.findViewById(R.id.icon);
         TextView title = (TextView) convertView.findViewById(R.id.title);
         TextView subTitle = (TextView) convertView.findViewById(R.id.subTitle);
-        Switch btn = (Switch) convertView.findViewById(R.id.btn);
+        SwitchCompat btn = (SwitchCompat) convertView.findViewById(R.id.btn);
 
         btn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Switch btn = (Switch) v.findViewById(R.id.btn);
+                SwitchCompat btn = (SwitchCompat) v.findViewById(R.id.btn);
                 boolean state = btn.isChecked();
 
                 if (state) {
@@ -106,6 +106,13 @@ public class ListViewAdapter extends BaseAdapter {
         list.add(item);
         allItems.add(item);
         sortItems();
+    }
+
+    public void addItems(ArrayList<ListViewItem> items) {
+        list.addAll(items);
+        allItems.addAll(items);
+        sortItems();
+        notifyDataSetChanged();
     }
 
     public void filter(String query) {

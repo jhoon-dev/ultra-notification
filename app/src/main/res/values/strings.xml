@@ -9,6 +9,9 @@
     <string name="noti_msg">To use Ultra Notification, turn on it in Notification access settings.</string>
     <string name="noti_go">Go to</string>
     <string name="noti_cancel">Cancel</string>
+    <string name="post_noti_access">Allow notifications</string>
+    <string name="post_noti_msg">Ultra Notification needs notification permission to display alert screens reliably on Android 13 and above.</string>
+    <string name="post_noti_go">Open settings</string>
     <string name="settings">Settings</string>
     <string name="search_apps">Search apps</string>
     <string name="done">Done</string>

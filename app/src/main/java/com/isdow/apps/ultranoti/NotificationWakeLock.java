@@ -7,7 +7,7 @@ public class NotificationWakeLock {
 
     private static PowerManager.WakeLock wl;
 
-    public static void acquireWakeLock(Context context) {
+    public static synchronized void acquireWakeLock(Context context) {
 
         if (wl != null) {
             return;
@@ -19,7 +19,7 @@ public class NotificationWakeLock {
 
     }
 
-    public static void releaseWakeLock() {
+    public static synchronized void releaseWakeLock() {
 
         if (wl != null) {
             wl.release();
