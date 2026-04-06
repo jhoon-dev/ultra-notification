@@ -13,6 +13,17 @@
     <string name="post_noti_msg">안드로이드 13 이상에서는 울트라노티가 경보 화면을 안정적으로 표시하려면 알림 표시 권한이 필요합니다.</string>
     <string name="post_noti_go">설정 열기</string>
     <string name="settings">설정</string>
+    <string name="app_settings">앱별 설정</string>
+    <string name="app_settings_description">이 앱이 전체 기본 설정을 따를지, 별도 알림 옵션을 사용할지 정할 수 있습니다.</string>
+    <string name="app_settings_status">사용 여부</string>
+    <string name="app_enabled">이 앱 사용</string>
+    <string name="app_enabled_summary">이 앱의 알림이 울트라노티 경보를 발생시킬 수 있습니다.</string>
+    <string name="app_disabled_summary">이 앱은 꺼져 있습니다. 울트라노티가 이 앱 알림을 무시합니다.</string>
+    <string name="app_settings_mode">동작 방식</string>
+    <string name="use_default_settings">기본 설정 사용</string>
+    <string name="use_default_settings_summary">알람, 진동, 볼륨, 키워드를 메인 설정 화면 값으로 따릅니다.</string>
+    <string name="app_settings_use_default_summary">메인 설정 화면의 전역 키워드 설정을 사용 중입니다.</string>
+    <string name="app_keyword_empty_summary">키워드 필터 없음. 이 앱이 활성화되어 있으면 모든 알림이 경보를 울립니다.</string>
     <string name="search_apps">앱 검색</string>
     <string name="done">확인</string>
     <string name="notification">알림</string>

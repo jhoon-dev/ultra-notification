@@ -17,8 +17,6 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ListView;
-import androidx.appcompat.widget.SwitchCompat;
-import android.widget.TextView;
 
 import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.AdRequest;
@@ -87,30 +85,23 @@ public class ListViewActivity extends AppCompatActivity {
         listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-
                 ListViewItem item = (ListViewItem) adapter.getItem(position);
-                SwitchCompat btn = (SwitchCompat) view.findViewById(R.id.btn);
-                TextView subTitle = (TextView) view.findViewById(R.id.subTitle);
-
-                if (btn.isChecked()) {
-                    btn.setChecked(false);
-                    item.setBtn(false);
-                    SharedPreferences pref = getSharedPreferences(Constants.ULTRA_NOTI, MODE_PRIVATE);
-                    SharedPreferences.Editor editor = pref.edit();
-                    editor.remove(subTitle.getText().toString());
-                    editor.apply();
-                } else {
-                    btn.setChecked(true);
-                    item.setBtn(true);
-                    SharedPreferences pref = getSharedPreferences(Constants.ULTRA_NOTI, MODE_PRIVATE);
-                    SharedPreferences.Editor editor = pref.edit();
-                    editor.putBoolean(subTitle.getText().toString(), true);
-                    editor.apply();
-                }
+                Intent intent = new Intent(ListViewActivity.this, AppSettingsActivity.class);
+                intent.putExtra(Constants.EXTRA_PACKAGE_NAME, item.getSubTitle());
+                intent.putExtra(Constants.EXTRA_APP_NAME, item.getTitle());
+                startActivity(intent);
             }
         });
 
         loadInstalledApps();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (adapter != null) {
+            adapter.syncSelectionStates(this);
+        }
     }
 
     @Override

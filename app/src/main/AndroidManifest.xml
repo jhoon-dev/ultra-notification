@@ -46,6 +46,16 @@
                 android:value=".ListViewActivity" />
         </activity>
 
+        <activity android:name=".AppSettingsActivity"
+            android:label="@string/app_settings"
+            android:theme="@style/AppThemePreference"
+            android:parentActivityName=".ListViewActivity"
+            android:exported="false">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".ListViewActivity" />
+        </activity>
+
         <service android:name=".NotificationListener"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
             android:exported="true">

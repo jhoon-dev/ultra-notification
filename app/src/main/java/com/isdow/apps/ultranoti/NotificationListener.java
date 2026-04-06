@@ -12,8 +12,6 @@ import android.os.Bundle;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 import androidx.core.app.NotificationCompat;
-import androidx.preference.PreferenceManager;
-import android.text.TextUtils;
 
 public class NotificationListener extends NotificationListenerService {
 
@@ -47,33 +45,22 @@ public class NotificationListener extends NotificationListenerService {
 
         SharedPreferences cpref = getSharedPreferences(Constants.ULTRA_NOTI, MODE_PRIVATE);
         boolean isSelectedApp = cpref.getBoolean(packageName, false);
-        boolean isKeyword = false;
-
-        SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(this);
-        String keyword = pref.getString(Constants.PREF_KEYWORD, "").trim();
-
-        if (!TextUtils.isEmpty(keyword)) {
-            String[] keywords = keyword.split("\\s");
-
-            Notification nc = sbn.getNotification();
-            if (nc == null) return;
-
-            Bundle extras = nc.extras;
-            if (extras == null) return;
-
-            String title = extras.getString(Notification.EXTRA_TITLE);
-            CharSequence text = extras.getCharSequence(Notification.EXTRA_TEXT);
-            CharSequence subText = extras.getCharSequence(Notification.EXTRA_SUB_TEXT);
-
-            for (String key : keywords) {
-                if (String.valueOf(title).contains(key) || String.valueOf(text).contains(key) || String.valueOf(subText).contains(key)) {
-                    isKeyword = true;
-                    break;
-                }
-            }
+        if (!isSelectedApp) {
+            return;
         }
 
-        if ((TextUtils.isEmpty(keyword) && isSelectedApp) || (isKeyword && isSelectedApp)) {
+        Notification nc = sbn.getNotification();
+        if (nc == null) return;
+
+        Bundle extras = nc.extras;
+        if (extras == null) return;
+
+        String title = extras.getString(Notification.EXTRA_TITLE);
+        CharSequence text = extras.getCharSequence(Notification.EXTRA_TEXT);
+        CharSequence subText = extras.getCharSequence(Notification.EXTRA_SUB_TEXT);
+        AppSettings.ResolvedSettings appSettings = AppSettings.resolve(this, packageName);
+
+        if (AppSettings.matchesKeyword(appSettings.keyword, title, text, subText)) {
             launchNotificationActivity(sbn);
         }
     }

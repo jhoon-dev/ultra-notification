@@ -13,6 +13,17 @@
     <string name="post_noti_msg">Ultra Notification needs notification permission to display alert screens reliably on Android 13 and above.</string>
     <string name="post_noti_go">Open settings</string>
     <string name="settings">Settings</string>
+    <string name="app_settings">App settings</string>
+    <string name="app_settings_description">Choose whether this app follows the global defaults or uses its own notification options.</string>
+    <string name="app_settings_status">Status</string>
+    <string name="app_enabled">Enable this app</string>
+    <string name="app_enabled_summary">Alerts from this app can trigger Ultra Notification.</string>
+    <string name="app_disabled_summary">This app is off. Ultra Notification will ignore its alerts.</string>
+    <string name="app_settings_mode">Mode</string>
+    <string name="use_default_settings">Use default settings</string>
+    <string name="use_default_settings_summary">Follow the main settings screen for alarm, vibration, volume, and keywords.</string>
+    <string name="app_settings_use_default_summary">Using the global keyword setting from the main settings screen.</string>
+    <string name="app_keyword_empty_summary">No keyword filter. Alerts from this app will always trigger when enabled.</string>
     <string name="search_apps">Search apps</string>
     <string name="done">Done</string>
     <string name="notification">Notification</string>

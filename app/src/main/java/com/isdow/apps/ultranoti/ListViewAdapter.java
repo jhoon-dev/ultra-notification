@@ -115,6 +115,14 @@ public class ListViewAdapter extends BaseAdapter {
         notifyDataSetChanged();
     }
 
+    public void syncSelectionStates(Context context) {
+        SharedPreferences pref = context.getSharedPreferences(Constants.ULTRA_NOTI, Context.MODE_PRIVATE);
+        for (ListViewItem item : allItems) {
+            item.setBtn(pref.getBoolean(item.getSubTitle(), false));
+        }
+        notifyDataSetChanged();
+    }
+
     public void filter(String query) {
         String normalizedQuery = query == null ? "" : query.trim().toLowerCase(Locale.getDefault());
 

@@ -4,7 +4,6 @@ import android.app.Notification;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
@@ -19,7 +18,6 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.service.notification.StatusBarNotification;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.preference.PreferenceManager;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
@@ -46,6 +44,7 @@ public class NotificationActivity extends AppCompatActivity {
     private Button btn;
     private MediaPlayer player;
     private Vibrator vibrator;
+    private String notificationPackageName;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -97,7 +96,9 @@ public class NotificationActivity extends AppCompatActivity {
         });
 
         setNotification();
-        startNotification();
+        if (!isFinishing()) {
+            startNotification();
+        }
     }
 
     private void setNotification() {
@@ -111,6 +112,7 @@ public class NotificationActivity extends AppCompatActivity {
         if (sbn == null) { finish(); return; }
 
         String packageName = sbn.getPackageName();
+        notificationPackageName = packageName;
         Notification nc = sbn.getNotification();
         if (nc == null) { finish(); return; }
 
@@ -175,11 +177,10 @@ public class NotificationActivity extends AppCompatActivity {
     }
 
     private void startNotification() {
-        SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(this);
-
-        boolean alarm = pref.getBoolean(Constants.PREF_ALARM, false);
-        int volume = pref.getInt(Constants.PREF_VOLUME, 0);
-        boolean vibrate = pref.getBoolean(Constants.PREF_VIBRATE, false);
+        AppSettings.ResolvedSettings settings = AppSettings.resolve(this, notificationPackageName);
+        boolean alarm = settings.alarm;
+        int volume = settings.volume;
+        boolean vibrate = settings.vibrate;
 
         if (alarm) {
             Uri alert = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);

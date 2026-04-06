@@ -11,5 +11,12 @@ public final class Constants {
     public static final String PREF_VIBRATE = "pref_vibrate";
     public static final String PREF_KEYWORD = "pref_keyword";
     public static final String PREF_VERSION = "pref_version";
+    public static final String EXTRA_PACKAGE_NAME = "extra_package_name";
+    public static final String EXTRA_APP_NAME = "extra_app_name";
+    public static final String APP_OVERRIDE_PREFIX = "app_override_";
+    public static final String APP_ALARM_PREFIX = "app_alarm_";
+    public static final String APP_VOLUME_PREFIX = "app_volume_";
+    public static final String APP_VIBRATE_PREFIX = "app_vibrate_";
+    public static final String APP_KEYWORD_PREFIX = "app_keyword_";
 
 }
