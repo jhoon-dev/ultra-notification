@@ -3,27 +3,27 @@ plugins {
 }
 
 android {
-    namespace "com.isdow.apps.ultranoti"
-    compileSdk 33
+    namespace = "com.isdow.apps.ultranoti"
+    compileSdk = 35
 
     defaultConfig {
-        applicationId "com.isdow.apps.ultranoti"
-        minSdk 19
-        targetSdk 33
-        versionCode 4
-        versionName "1.1.0"
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        multiDexEnabled true
+        applicationId = "com.isdow.apps.ultranoti"
+        minSdk = 19
+        targetSdk = 35
+        versionCode = 5
+        versionName = "1.2.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        multiDexEnabled = true
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_11
-        targetCompatibility JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
     }
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled = false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

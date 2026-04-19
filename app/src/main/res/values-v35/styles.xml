@@ -1,0 +1,11 @@
+<resources>
+
+    <style name="AppThemeListView" parent="AppTheme">
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+    </style>
+
+    <style name="AppThemePreferenceV35" parent="AppThemePreference">
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+    </style>
+
+</resources>
