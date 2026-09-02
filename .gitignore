@@ -1,18 +1,10 @@
-*.iml
-.gradle
-/local.properties
-/.idea/workspace.xml
-/.idea/libraries
-/.idea/caches
-/.idea/modules.xml
-/.idea/misc.xml
-/.idea/studiobot.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
+# Signing and distribution keys
+*.pem
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.key
+
+# OS metadata
 .DS_Store
-/build
-/app/build
-/app/release
-/captures
-.externalNativeBuild
-.cxx
