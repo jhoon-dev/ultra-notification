@@ -111,7 +111,7 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
         int horizontalPadding = dpToPx(8);
         child.setPaddingRelative(horizontalPadding, child.getPaddingTop(), horizontalPadding, child.getPaddingBottom());
 
-        View iconFrame = child.findViewById(android.R.id.icon_frame);
+        View iconFrame = child.findViewById(androidx.preference.R.id.icon_frame);
         if (iconFrame != null) {
             ViewGroup.LayoutParams params = iconFrame.getLayoutParams();
             if (params != null) {

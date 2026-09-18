@@ -14,6 +14,7 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresApi;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.appcompat.app.AlertDialog;
@@ -25,7 +26,6 @@ import java.util.Set;
 public class LoadingActivity extends AppCompatActivity {
 
     private static final int PERMISSION_REQUEST_CODE = 100;
-    private static final int BATTERY_OPTIMIZATION_REQUEST_CODE = 101;
     private static final String PREF_POST_NOTIFICATIONS_REQUESTED = "post_notifications_requested";
     private static final String PREF_BATTERY_OPTIMIZATION_PROMPT_VERSION = "battery_optimization_prompt_version";
 
@@ -86,6 +86,7 @@ public class LoadingActivity extends AppCompatActivity {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU;
     }
 
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     private boolean hasPostNotificationsPermission() {
         return ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                 == PackageManager.PERMISSION_GRANTED;
@@ -96,6 +97,7 @@ public class LoadingActivity extends AppCompatActivity {
                 .getBoolean(PREF_POST_NOTIFICATIONS_REQUESTED, false);
     }
 
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     private void requestPostNotificationsPermission() {
         getSharedPreferences(Constants.ULTRA_NOTI, MODE_PRIVATE)
                 .edit()
@@ -108,6 +110,7 @@ public class LoadingActivity extends AppCompatActivity {
         );
     }
 
+    @RequiresApi(Build.VERSION_CODES.O)
     private void showPostNotificationsDialog() {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.post_noti_access)
@@ -122,6 +125,7 @@ public class LoadingActivity extends AppCompatActivity {
                 .show();
     }
 
+    @RequiresApi(Build.VERSION_CODES.M)
     private void showBatteryOptimizationDialog() {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.battery_opt_title)
@@ -190,14 +194,6 @@ public class LoadingActivity extends AppCompatActivity {
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == PERMISSION_REQUEST_CODE) {
-            checkPermissionsAndProceed();
-        }
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == BATTERY_OPTIMIZATION_REQUEST_CODE) {
             checkPermissionsAndProceed();
         }
     }

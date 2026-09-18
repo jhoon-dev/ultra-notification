@@ -4,7 +4,7 @@
     <string name="apps_icon">앱 로고</string>
     <string name="apps_package">앱 패키지명</string>
     <string name="copyright">&#169; isdow</string>
-    <string name="loading">로딩중...</string>
+    <string name="loading">로딩중…</string>
     <string name="noti_access">알림 권한 설정</string>
     <string name="noti_msg">울트라노티를 사용하려면 설정 > 알림 > 알림 권한 설정에서 울트라노티를 켜세요.</string>
     <string name="noti_go">바로가기</string>

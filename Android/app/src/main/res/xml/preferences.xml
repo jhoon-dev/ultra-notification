@@ -1,30 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
     <PreferenceCategory
         android:title="@string/notification">
         <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="pref_alarm"
-            android:iconSpaceReserved="false"
+            app:iconSpaceReserved="false"
             android:summary="@string/alarm_summary"
             android:title="@string/alarm" />
         <SeekBarPreference
             android:defaultValue="0"
             android:dependency="pref_alarm"
-            android:iconSpaceReserved="false"
+            app:iconSpaceReserved="false"
             android:key="pref_volume"
             android:summary="@string/volume_summary"
             android:title="@string/volume" />
         <SwitchPreferenceCompat
             android:defaultValue="false"
             android:key="pref_vibrate"
-            android:iconSpaceReserved="false"
+            app:iconSpaceReserved="false"
             android:summary="@string/vibrate_summary"
             android:title="@string/vibrate" />
         <EditTextPreference
             android:defaultValue=""
             android:dialogTitle="@string/keyword_dialog_title"
-            android:iconSpaceReserved="false"
+            app:iconSpaceReserved="false"
             android:key="pref_keyword"
             android:summary="@string/keyword_summary"
             android:title="@string/keyword" />
@@ -32,12 +33,12 @@
     <PreferenceCategory
         android:title="@string/information">
         <Preference
-            android:iconSpaceReserved="false"
+            app:iconSpaceReserved="false"
             android:key="pref_version"
             android:summary="@string/version"
             android:title="@string/version_label" />
         <Preference
-            android:iconSpaceReserved="false"
+            app:iconSpaceReserved="false"
             android:summary="@string/contact"
             android:title="@string/contact_label">
             <intent
@@ -45,7 +46,7 @@
                 android:data="mailto:dow@isdow.com" />
         </Preference>
         <Preference
-            android:iconSpaceReserved="false"
+            app:iconSpaceReserved="false"
             android:summary="@string/web"
             android:title="@string/web_label">
             <intent

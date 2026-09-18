@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- Required so users can select any installed app whose notifications should trigger alerts. -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
@@ -17,7 +21,10 @@
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-4326793059395006~1738182779" />
 
-        <activity android:name=".LoadingActivity" android:exported="true">
+        <activity
+            android:name=".LoadingActivity"
+            android:exported="true"
+            android:theme="@style/AppThemeLoading">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -25,14 +32,13 @@
         </activity>
 
         <activity android:name=".ListViewActivity"
-            android:label="@string/app_name"
             android:theme="@style/AppThemeListView"
             android:exported="false"/>
 
         <activity android:name=".NotificationActivity"
-            android:label="@string/app_name"
             android:showWhenLocked="true"
             android:turnScreenOn="true"
+            tools:targetApi="o_mr1"
             android:exported="false"/>
 
         <activity android:name=".SettingsActivity"
