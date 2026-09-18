@@ -94,9 +94,7 @@ public class NotificationListener extends NotificationListenerService {
                 notificationManager.notify(notificationId, notificationBuilder.build());
             }
         } else {
-            NotificationWakeLock.acquireWakeLock(getApplicationContext());
             startActivity(intent);
-            NotificationWakeLock.releaseWakeLock();
         }
     }
 

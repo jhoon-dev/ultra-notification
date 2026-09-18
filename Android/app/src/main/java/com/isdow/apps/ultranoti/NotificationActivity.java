@@ -18,6 +18,7 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.service.notification.StatusBarNotification;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
@@ -54,13 +55,9 @@ public class NotificationActivity extends AppCompatActivity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true);
             setTurnScreenOn(true);
-            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
-                    | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD);
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         } else {
-            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
-                    | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
-                    | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
-                    | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
+            configureLegacyLockScreen();
         }
 
         setContentView(R.layout.activity_notification);
@@ -108,7 +105,12 @@ public class NotificationActivity extends AppCompatActivity {
         btn = (Button) findViewById(R.id.btn);
 
         Intent intent = getIntent();
-        StatusBarNotification sbn = intent.getParcelableExtra(Constants.SBN_EXTRAS);
+        StatusBarNotification sbn;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            sbn = intent.getParcelableExtra(Constants.SBN_EXTRAS, StatusBarNotification.class);
+        } else {
+            sbn = getLegacyStatusBarNotification(intent);
+        }
         if (sbn == null) { finish(); return; }
 
         String packageName = sbn.getPackageName();
@@ -208,15 +210,33 @@ public class NotificationActivity extends AppCompatActivity {
 
         if (vibrate) {
             long[] pattern = {0, 1000, 300};
-            vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            vibrator = ContextCompat.getSystemService(this, Vibrator.class);
             if (vibrator != null) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     vibrator.vibrate(VibrationEffect.createWaveform(pattern, 0));
                 } else {
-                    vibrator.vibrate(pattern, 0);
+                    vibrateLegacy(vibrator, pattern);
                 }
             }
         }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void configureLegacyLockScreen() {
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
+                | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+                | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
+    }
+
+    @SuppressWarnings("deprecation")
+    private StatusBarNotification getLegacyStatusBarNotification(Intent intent) {
+        return intent.getParcelableExtra(Constants.SBN_EXTRAS);
+    }
+
+    @SuppressWarnings("deprecation")
+    private void vibrateLegacy(Vibrator legacyVibrator, long[] pattern) {
+        legacyVibrator.vibrate(pattern, 0);
     }
 
     private void stopNotification() {
