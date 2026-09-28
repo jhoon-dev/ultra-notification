@@ -1,6 +1,7 @@
 package com.isdow.apps.ultranoti;
 
 import android.Manifest;
+import android.app.NotificationManager;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -59,6 +60,14 @@ public class LoadingActivity extends AppCompatActivity {
                 requestPostNotificationsPermission();
             }
             return;
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            NotificationManager manager = getSystemService(NotificationManager.class);
+            if (manager != null && !manager.canUseFullScreenIntent()) {
+                showFullScreenIntentDialog();
+                return;
+            }
         }
 
         if (shouldRecommendBatteryOptimizationExemption()) {
@@ -122,6 +131,20 @@ public class LoadingActivity extends AppCompatActivity {
                     startActivity(intent);
                 })
                 .setNegativeButton(R.string.noti_cancel, (dialog, which) -> finish())
+                .show();
+    }
+
+    private void showFullScreenIntentDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.full_screen_access)
+                .setMessage(R.string.full_screen_msg)
+                .setCancelable(false)
+                .setPositiveButton(R.string.post_noti_go, (dialog, which) -> {
+                    Intent intent = new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT);
+                    intent.setData(Uri.parse("package:" + getPackageName()));
+                    startActivity(intent);
+                })
+                .setNegativeButton(R.string.battery_opt_skip, (dialog, which) -> proceedToMain())
                 .show();
     }
 

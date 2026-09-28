@@ -67,7 +67,8 @@ public class NotificationListener extends NotificationListenerService {
 
     private void launchNotificationActivity(StatusBarNotification sbn) {
         Intent intent = new Intent(this, NotificationActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         intent.putExtra(Constants.SBN_EXTRAS, sbn);
         int notificationId = buildNotificationId(sbn);
 

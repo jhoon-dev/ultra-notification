@@ -92,41 +92,53 @@ public class NotificationActivity extends AppCompatActivity {
             }
         });
 
-        setNotification();
-        if (!isFinishing()) {
+        showNotification(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        stopNotification();
+        showNotification(intent);
+    }
+
+    private void showNotification(Intent intent) {
+        if (setNotification(intent)) {
             startNotification();
         }
     }
 
-    private void setNotification() {
+    private boolean setNotification(Intent intent) {
         noti_appIcon = (ImageView) findViewById(R.id.noti_appIcon);
         noti_appName = (TextView) findViewById(R.id.noti_appName);
         noti_text = (TextView) findViewById(R.id.noti_text);
         btn = (Button) findViewById(R.id.btn);
 
-        Intent intent = getIntent();
         StatusBarNotification sbn;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             sbn = intent.getParcelableExtra(Constants.SBN_EXTRAS, StatusBarNotification.class);
         } else {
             sbn = getLegacyStatusBarNotification(intent);
         }
-        if (sbn == null) { finish(); return; }
+        if (sbn == null) { finish(); return false; }
 
         String packageName = sbn.getPackageName();
         notificationPackageName = packageName;
         Notification nc = sbn.getNotification();
-        if (nc == null) { finish(); return; }
+        if (nc == null) { finish(); return false; }
 
         final PendingIntent pi = nc.contentIntent;
 
         Bundle extras = nc.extras;
-        if (extras == null) { finish(); return; }
+        if (extras == null) { finish(); return false; }
 
         String title = extras.getString(Notification.EXTRA_TITLE);
         CharSequence text = extras.getCharSequence(Notification.EXTRA_TEXT);
         CharSequence subText = extras.getCharSequence(Notification.EXTRA_SUB_TEXT);
 
+        appName = packageName;
+        appIcon = null;
         try {
             PackageManager pm = getPackageManager();
             ApplicationInfo ai = pm.getApplicationInfo(packageName, PackageManager.GET_META_DATA);
@@ -164,6 +176,7 @@ public class NotificationActivity extends AppCompatActivity {
                 }
             }
         });
+        return true;
     }
 
     @Override
@@ -176,6 +189,9 @@ public class NotificationActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         stopNotification();
+        if (ad != null) {
+            ad.destroy();
+        }
     }
 
     private void startNotification() {
@@ -193,8 +209,11 @@ public class NotificationActivity extends AppCompatActivity {
             player = new MediaPlayer();
             try {
                 player.setDataSource(this, alert);
-                final AudioManager audioManager = (AudioManager)getSystemService(Context.AUDIO_SERVICE);
-                audioManager.setStreamVolume(AudioManager.STREAM_ALARM, volume, 0);
+                AudioManager audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                int maxVolume = audioManager == null ? 0
+                        : audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM);
+                float playerVolume = AlarmVolume.fraction(volume, maxVolume);
+                player.setVolume(playerVolume, playerVolume);
                 
                 player.setAudioAttributes(new AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_ALARM)
@@ -205,6 +224,8 @@ public class NotificationActivity extends AppCompatActivity {
                 player.start();
             } catch (IOException | IllegalArgumentException | SecurityException | IllegalStateException e) {
                 e.printStackTrace();
+                player.release();
+                player = null;
             }
         }
 
