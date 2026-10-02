@@ -61,6 +61,7 @@ public class NotificationActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_notification);
+        ScreenLayout.install(this);
 
         MobileAds.initialize(getApplicationContext(), initializationStatus -> {
             Log.i("Ads1", "MobileAds initialized");
@@ -133,7 +134,7 @@ public class NotificationActivity extends AppCompatActivity {
         Bundle extras = nc.extras;
         if (extras == null) { finish(); return false; }
 
-        String title = extras.getString(Notification.EXTRA_TITLE);
+        CharSequence title = extras.getCharSequence(Notification.EXTRA_TITLE);
         CharSequence text = extras.getCharSequence(Notification.EXTRA_TEXT);
         CharSequence subText = extras.getCharSequence(Notification.EXTRA_SUB_TEXT);
 

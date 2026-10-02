@@ -91,25 +91,7 @@ public final class AppSettings {
     }
 
     public static boolean matchesKeyword(String keyword, CharSequence title, CharSequence text, CharSequence subText) {
-        if (TextUtils.isEmpty(keyword)) {
-            return true;
-        }
-
-        String[] keywords = keyword.trim().split("\\s+");
-        String titleText = String.valueOf(title);
-        String bodyText = String.valueOf(text);
-        String subBodyText = String.valueOf(subText);
-
-        for (String key : keywords) {
-            if (TextUtils.isEmpty(key)) {
-                continue;
-            }
-            if (titleText.contains(key) || bodyText.contains(key) || subBodyText.contains(key)) {
-                return true;
-            }
-        }
-
-        return false;
+        return KeywordMatcher.matches(keyword, title, text, subText);
     }
 
     public static String buildAppKey(String prefix, String packageName) {

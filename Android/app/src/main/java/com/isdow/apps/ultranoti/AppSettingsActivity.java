@@ -36,6 +36,7 @@ public class AppSettingsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_app_settings);
+        ScreenLayout.install(this);
 
         packageName = getIntent().getStringExtra(Constants.EXTRA_PACKAGE_NAME);
         appName = getIntent().getStringExtra(Constants.EXTRA_APP_NAME);

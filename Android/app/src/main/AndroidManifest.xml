@@ -44,7 +44,7 @@
 
         <activity android:name=".SettingsActivity"
             android:label="@string/settings"
-            android:theme="@style/AppThemePreferenceV35"
+            android:theme="@style/AppThemePreference"
             android:parentActivityName=".ListViewActivity"
             android:exported="false">
             <meta-data
@@ -54,7 +54,7 @@
 
         <activity android:name=".AppSettingsActivity"
             android:label="@string/app_settings"
-            android:theme="@style/AppThemePreferenceV35"
+            android:theme="@style/AppThemePreference"
             android:parentActivityName=".ListViewActivity"
             android:exported="false">
             <meta-data

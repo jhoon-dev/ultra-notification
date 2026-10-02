@@ -61,8 +61,10 @@ public class ListViewActivity extends AppCompatActivity {
         View statusBarSpacer = findViewById(R.id.statusBarSpacer);
         View navigationBarSpacer = findViewById(R.id.navigationBarSpacer);
         ViewCompat.setOnApplyWindowInsetsListener(listRoot, (view, insets) -> {
-            int statusBarHeight = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
-            int navigationBarHeight = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
+            androidx.core.graphics.Insets safe = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout());
+            int statusBarHeight = safe.top;
+            int navigationBarHeight = safe.bottom;
             if (statusBarSpacer.getLayoutParams().height != statusBarHeight) {
                 statusBarSpacer.getLayoutParams().height = statusBarHeight;
                 statusBarSpacer.requestLayout();
@@ -71,7 +73,9 @@ public class ListViewActivity extends AppCompatActivity {
                 navigationBarSpacer.getLayoutParams().height = navigationBarHeight;
                 navigationBarSpacer.requestLayout();
             }
-            return insets;
+            int keyboardBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+            view.setPadding(safe.left, 0, safe.right, Math.max(0, keyboardBottom - navigationBarHeight));
+            return WindowInsetsCompat.CONSUMED;
         });
         ViewCompat.requestApplyInsets(listRoot);
 
@@ -192,6 +196,7 @@ public class ListViewActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         backgroundExecutor.shutdownNow();
+        dismissLoadingDialog();
         if (ad != null) {
             ad.destroy();
         }
@@ -200,40 +205,59 @@ public class ListViewActivity extends AppCompatActivity {
     private void loadInstalledApps() {
         showLoadingDialog();
         backgroundExecutor.execute(() -> {
-            PackageManager pm = getPackageManager();
-            List<PackageInfo> appInfos = pm.getInstalledPackages(PackageManager.GET_META_DATA);
-            Set<String> seenPackages = new HashSet<>();
-            SharedPreferences pref = getSharedPreferences(Constants.ULTRA_NOTI, MODE_PRIVATE);
-            String myPackageName = getApplicationContext().getPackageName();
+            try {
+                PackageManager pm = getPackageManager();
+                List<PackageInfo> appInfos = pm.getInstalledPackages(PackageManager.GET_META_DATA);
+                Set<String> seenPackages = new HashSet<>();
+                SharedPreferences pref = getSharedPreferences(Constants.ULTRA_NOTI, MODE_PRIVATE);
+                String myPackageName = getApplicationContext().getPackageName();
 
-            ArrayList<ListViewItem> items = new ArrayList<>();
-            for (PackageInfo packageInfo : appInfos) {
-                if (packageInfo == null || packageInfo.applicationInfo == null) continue;
+                ArrayList<ListViewItem> items = new ArrayList<>();
+                for (PackageInfo packageInfo : appInfos) {
+                    if (Thread.currentThread().isInterrupted()) return;
+                    if (packageInfo == null || packageInfo.applicationInfo == null) continue;
 
-                ApplicationInfo appInfo = packageInfo.applicationInfo;
+                    ApplicationInfo appInfo = packageInfo.applicationInfo;
 
-                if (appInfo.packageName.equals(myPackageName) || !seenPackages.add(appInfo.packageName)) continue;
-                if (isAndroidSystemApp(appInfo)) continue;
+                    if (appInfo.packageName.equals(myPackageName) || !seenPackages.add(appInfo.packageName)) continue;
+                    if (isAndroidSystemApp(appInfo) && pm.getLaunchIntentForPackage(appInfo.packageName) == null
+                            && !pref.getBoolean(appInfo.packageName, false)) continue;
 
-                CharSequence label = appInfo.loadLabel(pm);
-                String title = label != null && label.length() > 0 ? label.toString() : appInfo.packageName;
+                    try {
+                        CharSequence label = appInfo.loadLabel(pm);
+                        String title = label != null && label.length() > 0 ? label.toString() : appInfo.packageName;
 
-                ListViewItem item = new ListViewItem();
-                item.setIcon(appInfo.loadIcon(pm));
-                item.setTitle(title);
-                item.setSubTitle(appInfo.packageName);
-                item.setBtn(pref.getBoolean(appInfo.packageName, false));
-                item.setHasCustomSettings(AppSettings.hasOverride(ListViewActivity.this, appInfo.packageName));
-                items.add(item);
+                        ListViewItem item = new ListViewItem();
+                        item.setIcon(appInfo.loadIcon(pm));
+                        item.setTitle(title);
+                        item.setSubTitle(appInfo.packageName);
+                        item.setBtn(pref.getBoolean(appInfo.packageName, false));
+                        item.setHasCustomSettings(AppSettings.hasOverride(ListViewActivity.this, appInfo.packageName));
+                        items.add(item);
+                    } catch (RuntimeException e) {
+                        Log.w("Apps", "Skipping unavailable package " + appInfo.packageName, e);
+                    }
+                }
+
+                Collections.sort(items, ListViewItem.ALPHA_COMPARATOR);
+
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    adapter.addItems(items);
+                    adapter.filter(searchQuery);
+                    dismissLoadingDialog();
+                });
+            } catch (RuntimeException e) {
+                Log.e("Apps", "Unable to load installed apps", e);
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    dismissLoadingDialog();
+                    loadingDialog = new AlertDialog.Builder(this).setMessage(R.string.app_load_failed)
+                            .setPositiveButton(R.string.retry, (dialog, which) -> loadInstalledApps())
+                            .setNegativeButton(android.R.string.cancel, null).create();
+                    loadingDialog.show();
+                });
             }
-
-            Collections.sort(items, ListViewItem.ALPHA_COMPARATOR);
-
-            runOnUiThread(() -> {
-                adapter.addItems(items);
-                adapter.filter(searchQuery);
-                dismissLoadingDialog();
-            });
         });
     }
 
@@ -253,6 +277,7 @@ public class ListViewActivity extends AppCompatActivity {
         if (loadingDialog != null && loadingDialog.isShowing()) {
             loadingDialog.dismiss();
         }
+        loadingDialog = null;
     }
 
     private boolean isAndroidSystemApp(ApplicationInfo appInfo) {

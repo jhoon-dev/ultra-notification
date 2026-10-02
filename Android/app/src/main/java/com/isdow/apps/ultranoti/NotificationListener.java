@@ -16,6 +16,7 @@ import androidx.core.app.NotificationCompat;
 public class NotificationListener extends NotificationListenerService {
 
     private static final String CHANNEL_ID = "ultra_noti_channel";
+    private final NotificationTracker tracker = new NotificationTracker();
 
     @Override
     public void onCreate() {
@@ -46,6 +47,7 @@ public class NotificationListener extends NotificationListenerService {
         SharedPreferences cpref = getSharedPreferences(Constants.ULTRA_NOTI, MODE_PRIVATE);
         boolean isSelectedApp = cpref.getBoolean(packageName, false);
         if (!isSelectedApp) {
+            cancelAlert(sbn);
             return;
         }
 
@@ -55,13 +57,18 @@ public class NotificationListener extends NotificationListenerService {
         Bundle extras = nc.extras;
         if (extras == null) return;
 
-        String title = extras.getString(Notification.EXTRA_TITLE);
+        CharSequence title = extras.getCharSequence(Notification.EXTRA_TITLE);
         CharSequence text = extras.getCharSequence(Notification.EXTRA_TEXT);
         CharSequence subText = extras.getCharSequence(Notification.EXTRA_SUB_TEXT);
         AppSettings.ResolvedSettings appSettings = AppSettings.resolve(this, packageName);
 
-        if (AppSettings.matchesKeyword(appSettings.keyword, title, text, subText)) {
+        if (!AppSettings.matchesKeyword(appSettings.keyword, title, text, subText)) {
+            cancelAlert(sbn);
+            return;
+        }
+        if (tracker.hasChanged(sbn.getKey(), title, text, subText)) {
             launchNotificationActivity(sbn);
+            tracker.record(sbn.getKey(), title, text, subText);
         }
     }
 
@@ -70,7 +77,8 @@ public class NotificationListener extends NotificationListenerService {
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
                 | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         intent.putExtra(Constants.SBN_EXTRAS, sbn);
-        int notificationId = buildNotificationId(sbn);
+        int notificationId = 0;
+        intent.setData(android.net.Uri.parse("ultranoti:alert/" + android.net.Uri.encode(sbn.getKey())));
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             PendingIntent fullScreenIntent = PendingIntent.getActivity(
@@ -87,30 +95,26 @@ public class NotificationListener extends NotificationListenerService {
                             .setContentText("Incoming alert from " + sbn.getPackageName())
                             .setPriority(NotificationCompat.PRIORITY_HIGH)
                             .setCategory(NotificationCompat.CATEGORY_ALARM)
+                            .setContentIntent(fullScreenIntent)
                             .setFullScreenIntent(fullScreenIntent, true)
                             .setAutoCancel(true);
 
             NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             if (notificationManager != null) {
-                notificationManager.notify(notificationId, notificationBuilder.build());
+                notificationManager.notify(sbn.getKey(), notificationId, notificationBuilder.build());
             }
         } else {
             startActivity(intent);
         }
     }
 
-    private int buildNotificationId(StatusBarNotification sbn) {
-        String rawId = sbn.getPackageName()
-                + ":"
-                + sbn.getId()
-                + ":"
-                + String.valueOf(sbn.getTag())
-                + ":"
-                + sbn.getPostTime();
-        return rawId.hashCode();
+    private void cancelAlert(StatusBarNotification sbn) {
+        tracker.remove(sbn.getKey());
+        NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager != null) manager.cancel(sbn.getKey(), 0);
     }
-
     @Override
     public void onNotificationRemoved(StatusBarNotification sbn) {
+        if (!getPackageName().equals(sbn.getPackageName())) cancelAlert(sbn);
     }
 }
