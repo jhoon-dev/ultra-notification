@@ -6,13 +6,17 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.widget.ProgressBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.widget.Toolbar;
 import androidx.appcompat.widget.SearchView;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.WindowCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import android.util.Log;
 import android.view.Menu;
@@ -48,8 +52,28 @@ public class ListViewActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
         setContentView(R.layout.activity_listview);
+        setSupportActionBar((Toolbar) findViewById(R.id.listToolbar));
+        View listRoot = findViewById(R.id.listRoot);
+        View statusBarSpacer = findViewById(R.id.statusBarSpacer);
+        View navigationBarSpacer = findViewById(R.id.navigationBarSpacer);
+        ViewCompat.setOnApplyWindowInsetsListener(listRoot, (view, insets) -> {
+            int statusBarHeight = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
+            int navigationBarHeight = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
+            if (statusBarSpacer.getLayoutParams().height != statusBarHeight) {
+                statusBarSpacer.getLayoutParams().height = statusBarHeight;
+                statusBarSpacer.requestLayout();
+            }
+            if (navigationBarSpacer.getLayoutParams().height != navigationBarHeight) {
+                navigationBarSpacer.getLayoutParams().height = navigationBarHeight;
+                navigationBarSpacer.requestLayout();
+            }
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(listRoot);
 
         if (getSupportActionBar() != null) {
             getSupportActionBar().setBackgroundDrawable(
@@ -59,6 +83,7 @@ public class ListViewActivity extends AppCompatActivity {
                 WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         if (insetsController != null) {
             insetsController.setAppearanceLightStatusBars(false);
+            insetsController.setAppearanceLightNavigationBars(false);
         }
 
         MobileAds.initialize(getApplicationContext(), initializationStatus -> {

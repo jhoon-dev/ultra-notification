@@ -47,7 +47,7 @@
     <string name="keyword_summary">띄어쓰기로 구분된 키워드를 입력하세요. 일치하는 단어가 없는 알림은 무시됩니다.</string>
     <string name="information">애플리케이션 정보</string>
     <string name="version_label">버전</string>
-    <string name="version">1.3.0</string>
+    <string name="version">1.3.1</string>
     <string name="contact_label">문의</string>
     <string name="contact">Dow Kim (dow@isdow.com)</string>
     <string name="web_label">홈페이지</string>
