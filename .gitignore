@@ -8,3 +8,15 @@
 
 # OS metadata
 .DS_Store
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+local.properties
+keystore.properties
+signing.properties
+
+# Distribution artifacts
+*.apk
+*.aab
