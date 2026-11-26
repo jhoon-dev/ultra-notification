@@ -35,6 +35,13 @@
     <string name="search_apps">Search apps</string>
     <string name="done">Done</string>
     <string name="notification">Notification</string>
+    <string name="alert_channel_name">Alerts</string>
+    <string name="alert_channel_description">Alerts for notifications from selected apps.</string>
+    <string name="alert_notification_message">A selected app sent a notification.</string>
+    <string name="alert_message_hidden">Unlock your device to see the notification.</string>
+    <string name="alert_unlock">Unlock</string>
+    <string name="alert_open">Open app</string>
+    <string name="alert_dismiss">Dismiss</string>
     <string name="alarm">Alarm</string>
     <string name="alarm_summary">Play an alarm sound when a selected app sends a notification.</string>
     <string name="volume">Alarm volume</string>

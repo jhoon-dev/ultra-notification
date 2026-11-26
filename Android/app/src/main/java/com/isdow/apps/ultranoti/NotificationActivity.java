@@ -1,278 +1,200 @@
 package com.isdow.apps.ultranoti;
 
+import android.app.KeyguardManager;
 import android.app.Notification;
 import android.app.PendingIntent;
-import android.content.Context;
 import android.content.Intent;
-import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
-import android.graphics.drawable.Drawable;
-import android.media.AudioAttributes;
-import android.media.AudioManager;
-import android.media.MediaPlayer;
-import android.media.RingtoneManager;
-import android.net.Uri;
-import android.os.Bundle;
 import android.os.Build;
-import android.os.VibrationEffect;
-import android.os.Vibrator;
+import android.os.Bundle;
 import android.service.notification.StatusBarNotification;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
 import android.util.Log;
-import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import com.google.android.gms.ads.AdListener;
-import com.google.android.gms.ads.AdRequest;
-import com.google.android.gms.ads.AdView;
-import com.google.android.gms.ads.LoadAdError;
-import com.google.android.gms.ads.MobileAds;
-
-import java.io.IOException;
+import androidx.activity.OnBackPressedCallback;
+import androidx.appcompat.app.AppCompatActivity;
 
 public class NotificationActivity extends AppCompatActivity {
+    private static final String TAG = "NotificationActivity";
 
-    private AdView ad;
-    private CharSequence appName;
-    private Drawable appIcon;
-    private ImageView noti_appIcon;
-    private TextView noti_appName;
-    private TextView noti_text;
-    private Button btn;
-    private MediaPlayer player;
-    private Vibrator vibrator;
-    private String notificationPackageName;
+    private KeyguardManager keyguard;
+    private StatusBarNotification source;
+    private TextView messageView;
+    private Button openButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        
-        // Modern way to show activity over lock screen and turn screen on
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-            setShowWhenLocked(true);
-            setTurnScreenOn(true);
-            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        } else {
-            configureLegacyLockScreen();
-        }
-
+        keyguard = getSystemService(KeyguardManager.class);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setContentView(R.layout.activity_notification);
         ScreenLayout.install(this);
 
-        MobileAds.initialize(getApplicationContext(), initializationStatus -> {
-            Log.i("Ads1", "MobileAds initialized");
-        });
+        messageView = findViewById(R.id.noti_text);
+        openButton = findViewById(R.id.alert_open);
+        openButton.setOnClickListener(view -> openSource());
+        findViewById(R.id.alert_dismiss).setOnClickListener(view -> dismiss());
 
-        ad = findViewById(R.id.adView2);
-        AdRequest adRequest = new AdRequest.Builder().build();
-        ad.loadAd(adRequest);
-
-        ad.setAdListener(new AdListener() {
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
-            public void onAdLoaded() {
-                Log.i("Ads1", "onAdLoaded");
-            }
-
-            @Override
-            public void onAdFailedToLoad(LoadAdError adError) {
-                Log.i("Ads1", "onAdFailedToLoad " + adError.getMessage());
-            }
-
-            @Override
-            public void onAdOpened() {
-                Log.i("Ads1", "onAdOpened");
-            }
-
-            @Override
-            public void onAdClosed() {
-                Log.i("Ads1", "onAdClosed");
+            public void handleOnBackPressed() {
+                dismiss();
             }
         });
-
-        showNotification(getIntent());
+        bindAlert(getIntent());
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        stopNotification();
-        showNotification(intent);
+        bindAlert(intent);
     }
 
-    private void showNotification(Intent intent) {
-        if (setNotification(intent)) {
-            startNotification();
-        }
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateMessage();
     }
 
-    private boolean setNotification(Intent intent) {
-        noti_appIcon = (ImageView) findViewById(R.id.noti_appIcon);
-        noti_appName = (TextView) findViewById(R.id.noti_appName);
-        noti_text = (TextView) findViewById(R.id.noti_text);
-        btn = (Button) findViewById(R.id.btn);
-
-        StatusBarNotification sbn;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            sbn = intent.getParcelableExtra(Constants.SBN_EXTRAS, StatusBarNotification.class);
-        } else {
-            sbn = getLegacyStatusBarNotification(intent);
-        }
-        if (sbn == null) { finish(); return false; }
-
-        String packageName = sbn.getPackageName();
-        notificationPackageName = packageName;
-        Notification nc = sbn.getNotification();
-        if (nc == null) { finish(); return false; }
-
-        final PendingIntent pi = nc.contentIntent;
-
-        Bundle extras = nc.extras;
-        if (extras == null) { finish(); return false; }
-
-        CharSequence title = extras.getCharSequence(Notification.EXTRA_TITLE);
-        CharSequence text = extras.getCharSequence(Notification.EXTRA_TEXT);
-        CharSequence subText = extras.getCharSequence(Notification.EXTRA_SUB_TEXT);
-
-        appName = packageName;
-        appIcon = null;
-        try {
-            PackageManager pm = getPackageManager();
-            ApplicationInfo ai = pm.getApplicationInfo(packageName, PackageManager.GET_META_DATA);
-            appName = ai.loadLabel(pm);
-            appIcon = ai.loadIcon(pm);
-        } catch (PackageManager.NameNotFoundException e) {
-            e.printStackTrace();
-        }
-
-        StringBuilder cont = new StringBuilder();
-        if (title != null) cont.append(title);
-        if (text != null) {
-            if (cont.length() > 0) cont.append("\n");
-            cont.append(text);
-        }
-        if (subText != null) {
-            if (cont.length() > 0) cont.append("\n");
-            cont.append(subText);
-        }
-
-        noti_appIcon.setImageDrawable(appIcon);
-        noti_appName.setText(appName);
-        noti_text.setText(cont.toString());
-        btn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                try {
-                    stopNotification();
-                    if (pi != null) {
-                        pi.send();
-                    }
-                    finish();
-                } catch (PendingIntent.CanceledException e) {
-                    e.printStackTrace();
-                }
-            }
-        });
-        return true;
+    @Override
+    protected void onPause() {
+        messageView.setText(R.string.alert_message_hidden);
+        super.onPause();
     }
 
     @Override
     protected void onUserLeaveHint() {
         super.onUserLeaveHint();
-        stopNotification();
+        stopAlert();
     }
 
     @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        stopNotification();
-        if (ad != null) {
-            ad.destroy();
-        }
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) updateMessage();
     }
 
-    private void startNotification() {
-        AppSettings.ResolvedSettings settings = AppSettings.resolve(this, notificationPackageName);
-        boolean alarm = settings.alarm;
-        int volume = settings.volume;
-        boolean vibrate = settings.vibrate;
+    private void bindAlert(Intent intent) {
+        source = readNotification(intent);
+        if (source == null || source.getNotification() == null) {
+            finish();
+            return;
+        }
 
-        if (alarm) {
-            Uri alert = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-            if (alert == null) {
-                alert = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+        String packageName = source.getPackageName();
+        TextView appName = findViewById(R.id.noti_appName);
+        ImageView appIcon = findViewById(R.id.noti_appIcon);
+        PackageManager packages = getPackageManager();
+        appName.setText(packageName);
+        appIcon.setImageResource(R.mipmap.ic_launcher);
+        try {
+            appName.setText(packages.getApplicationLabel(packages.getApplicationInfo(packageName, 0)));
+            appIcon.setImageDrawable(packages.getApplicationIcon(packageName));
+        } catch (PackageManager.NameNotFoundException ignored) {
+            // The source app may have been uninstalled after posting the notification.
+        }
+
+        updateMessage();
+    }
+
+    private void updateMessage() {
+        if (source == null || source.getNotification() == null || messageView == null) return;
+
+        if (isLocked()) {
+            // Clear private text before allowing this window to appear over the keyguard.
+            messageView.setText(R.string.alert_message_hidden);
+            openButton.setText(R.string.alert_unlock);
+            openButton.setEnabled(keyguard != null);
+            configureLockScreen(true);
+            return;
+        }
+
+        configureLockScreen(false);
+        Notification notification = source.getNotification();
+        Bundle extras = notification.extras;
+        StringBuilder message = new StringBuilder();
+        if (extras != null) {
+            appendText(message, extras.getCharSequence(Notification.EXTRA_TITLE));
+            appendText(message, extras.getCharSequence(Notification.EXTRA_TEXT));
+            appendText(message, extras.getCharSequence(Notification.EXTRA_SUB_TEXT));
+        }
+        messageView.setText(message.length() > 0 ? message : getText(R.string.alert_notification_message));
+        openButton.setText(R.string.alert_open);
+        openButton.setEnabled(notification.contentIntent != null);
+    }
+
+    private boolean isLocked() {
+        return keyguard == null || keyguard.isKeyguardLocked() || keyguard.isDeviceLocked();
+    }
+
+    private static void appendText(StringBuilder message, CharSequence text) {
+        if (text == null || text.length() == 0) return;
+        if (message.length() > 0) message.append('\n');
+        message.append(text);
+    }
+
+    private void openSource() {
+        if (source == null || source.getNotification() == null) return;
+        if (isLocked()) {
+            if (keyguard == null) return;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                keyguard.requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() {
+                    @Override
+                    public void onDismissSucceeded() {
+                        updateMessage();
+                    }
+                });
+            } else {
+                // Let the system lock screen take over on Android 6 and 7.
+                configureLockScreen(false);
             }
-            
-            player = new MediaPlayer();
+            return;
+        }
+        PendingIntent open = source.getNotification().contentIntent;
+        if (open != null) {
             try {
-                player.setDataSource(this, alert);
-                AudioManager audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-                int maxVolume = audioManager == null ? 0
-                        : audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM);
-                float playerVolume = AlarmVolume.fraction(volume, maxVolume);
-                player.setVolume(playerVolume, playerVolume);
-                
-                player.setAudioAttributes(new AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build());
-                player.setLooping(true);
-                player.prepare();
-                player.start();
-            } catch (IOException | IllegalArgumentException | SecurityException | IllegalStateException e) {
-                e.printStackTrace();
-                player.release();
-                player = null;
+                open.send();
+            } catch (PendingIntent.CanceledException e) {
+                Log.w(TAG, "The source app's notification action is no longer available");
             }
         }
+        dismiss();
+    }
 
-        if (vibrate) {
-            long[] pattern = {0, 1000, 300};
-            vibrator = ContextCompat.getSystemService(this, Vibrator.class);
-            if (vibrator != null) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    vibrator.vibrate(VibrationEffect.createWaveform(pattern, 0));
-                } else {
-                    vibrateLegacy(vibrator, pattern);
-                }
+    private void dismiss() {
+        stopAlert();
+        finish();
+    }
+
+    private void stopAlert() {
+        if (source != null) sendBroadcast(NotificationListener.dismissIntent(this, source.getKey()));
+    }
+
+    @SuppressWarnings("deprecation")
+    private void configureLockScreen(boolean show) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(show);
+            setTurnScreenOn(show);
+        } else {
+            int flags = WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
+                    | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON;
+            if (show) {
+                getWindow().addFlags(flags);
+            } else {
+                getWindow().clearFlags(flags);
             }
         }
     }
 
     @SuppressWarnings("deprecation")
-    private void configureLegacyLockScreen() {
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
-                | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
-                | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
-                | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
-    }
-
-    @SuppressWarnings("deprecation")
-    private StatusBarNotification getLegacyStatusBarNotification(Intent intent) {
+    private StatusBarNotification readNotification(Intent intent) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            return intent.getParcelableExtra(Constants.SBN_EXTRAS, StatusBarNotification.class);
+        }
         return intent.getParcelableExtra(Constants.SBN_EXTRAS);
     }
-
-    @SuppressWarnings("deprecation")
-    private void vibrateLegacy(Vibrator legacyVibrator, long[] pattern) {
-        legacyVibrator.vibrate(pattern, 0);
-    }
-
-    private void stopNotification() {
-        if (player != null) {
-            if (player.isPlaying()) {
-                player.stop();
-            }
-            player.release();
-            player = null;
-        }
-        if (vibrator != null) {
-            vibrator.cancel();
-            vibrator = null;
-        }
-    }
-
 }

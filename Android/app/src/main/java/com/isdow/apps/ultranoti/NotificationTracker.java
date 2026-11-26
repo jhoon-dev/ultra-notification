@@ -14,4 +14,5 @@ final class NotificationTracker {
     }
     void record(String key, CharSequence... fields) { contents.put(key, snapshot(fields)); }
     void remove(String key) { contents.remove(key); }
+    void clear() { contents.clear(); }
 }
