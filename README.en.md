@@ -27,6 +27,7 @@ Ultra Notification supports Android 6.0 (API 23) and later.
 ## Advertising and privacy
 
 The app uses Google AdMob to display ads in the app list. Per-app settings are stored on the device and excluded from Android backup and device-to-device transfer. Details about data processing, including the advertising SDK, are in the [privacy policy and legal notices](https://jhoon-dev.github.io/ultra-notification/en/).
+The [Terms of Service](https://jhoon-dev.github.io/ultra-notification/en/terms/) explain the conditions for using the app.
 
 ## Developer and contact
 
