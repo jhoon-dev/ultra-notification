@@ -5,170 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ultra Notification 개인정보처리방침</title>
   <meta name="description" content="Ultra Notification 개인정보처리방침">
-  <style>
-    :root {
-      --bg: #f3f6fb;
-      --card: #ffffff;
-      --text: #18212f;
-      --muted: #5f6b7a;
-      --line: #dce4ef;
-      --primary: #304ea2;
-      --primary-soft: #e8eeff;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-      background:
-        radial-gradient(circle at top left, #e8efff 0, transparent 34%),
-        linear-gradient(180deg, #f9fbff 0%, var(--bg) 100%);
-      color: var(--text);
-      line-height: 1.7;
-    }
-
-    .wrap {
-      width: min(920px, calc(100% - 32px));
-      margin: 0 auto;
-      padding: 40px 0 72px;
-    }
-
-    .hero {
-      padding: 28px 0 20px;
-    }
-
-    .eyebrow {
-      display: inline-block;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-    }
-
-    h1 {
-      margin: 16px 0 10px;
-      font-size: clamp(30px, 4vw, 46px);
-      line-height: 1.12;
-      letter-spacing: -0.03em;
-    }
-
-    .intro {
-      max-width: 760px;
-      color: var(--muted);
-      font-size: 17px;
-    }
-
-    .meta {
-      margin-top: 18px;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .panel {
-      margin-top: 22px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 24px;
-      padding: 28px 24px;
-      box-shadow: 0 18px 50px rgba(23, 36, 67, 0.06);
-    }
-
-    h2 {
-      margin: 0 0 14px;
-      font-size: 22px;
-      line-height: 1.25;
-    }
-
-    p {
-      margin: 0 0 14px;
-    }
-
-    ul {
-      margin: 0;
-      padding-left: 20px;
-    }
-
-    li + li {
-      margin-top: 8px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .fact {
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 18px 16px;
-      background: #fbfcff;
-    }
-
-    .fact strong {
-      display: block;
-      margin-bottom: 6px;
-      font-size: 15px;
-    }
-
-    .fact span {
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .contact {
-      display: inline-flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 6px;
-    }
-
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      padding: 10px 14px;
-      border-radius: 999px;
-      background: #f7f9fd;
-      border: 1px solid var(--line);
-      color: var(--text);
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    @media (max-width: 760px) {
-      .wrap {
-        width: min(100% - 20px, 920px);
-        padding-top: 18px;
-      }
-
-      .panel {
-        padding: 22px 18px;
-        border-radius: 20px;
-      }
-
-      .grid {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
+  <link rel="alternate" hreflang="en" href="en/">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <main class="wrap">
     <section class="hero">
-      <span class="eyebrow">Privacy Policy</span>
+      <a class="language-link" href="en/" lang="en" hreflang="en">English</a>
       <h1>Ultra Notification 개인정보처리방침</h1>
       <p class="intro">
         Ultra Notification은 사용자가 선택한 앱의 알림을 보다 잘 확인할 수 있도록 돕는 앱입니다.
         본 페이지는 앱 이용 과정에서 어떤 정보가 처리되는지, 어떤 목적으로 사용되는지 안내합니다.
       </p>
       <div class="meta">
-        시행일: 2026년 4월 19일
+        시행일 <time datetime="2026-04-19">2026년 4월 19일</time>
       </div>
     </section>
 
@@ -282,7 +132,10 @@
     <section class="panel" id="license">
       <h2>오픈소스 라이선스</h2>
       <p>Ultra Notification의 소스 코드는 MIT 라이선스로 배포됩니다.</p>
-      <a class="chip" href="https://github.com/jhoon-dev/ultra-notification/blob/main/LICENSE">MIT License 원문</a>
+      <div class="contact">
+        <a class="chip" href="https://github.com/jhoon-dev/ultra-notification/blob/main/LICENSE">MIT 라이선스 원문</a>
+        <a class="chip" href="https://github.com/jhoon-dev/ultra-notification/blob/main/LICENSE.ko.md">한국어 참고 번역</a>
+      </div>
     </section>
   </main>
 </body>
