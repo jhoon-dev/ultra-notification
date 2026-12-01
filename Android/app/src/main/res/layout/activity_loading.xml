@@ -29,13 +29,13 @@
         app:srcCompat="@mipmap/ic_logo" />
 
     <TextView
-        android:id="@+id/copyright"
+        android:id="@+id/license"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="50dp"
         android:layout_alignParentBottom="true"
         android:layout_centerHorizontal="true"
-        android:text="@string/copyright"
+        android:text="@string/license_name"
         android:textAlignment="center"
         android:textColor="@android:color/white"
         android:textSize="12sp" />

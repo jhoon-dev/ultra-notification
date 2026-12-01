@@ -39,19 +39,32 @@
             android:title="@string/version_label" />
         <Preference
             app:iconSpaceReserved="false"
+            android:selectable="false"
+            android:summary="@string/developer_name"
+            android:title="@string/developer_label" />
+        <Preference
+            app:iconSpaceReserved="false"
             android:summary="@string/contact"
             android:title="@string/contact_label">
             <intent
-                android:action="android.intent.action.SENDTO"
-                android:data="mailto:dow@isdow.com" />
+                android:action="android.intent.action.VIEW"
+                android:data="@string/contact_url" />
         </Preference>
         <Preference
             app:iconSpaceReserved="false"
-            android:summary="@string/web"
-            android:title="@string/web_label">
+            android:summary="@string/privacy_policy_site"
+            android:title="@string/privacy_policy_label">
             <intent
                 android:action="android.intent.action.VIEW"
-                android:data="https://isdow.com" />
+                android:data="@string/privacy_policy_url" />
+        </Preference>
+        <Preference
+            app:iconSpaceReserved="false"
+            android:summary="@string/license_name"
+            android:title="@string/license_label">
+            <intent
+                android:action="android.intent.action.VIEW"
+                android:data="@string/license_url" />
         </Preference>
     </PreferenceCategory>
 </PreferenceScreen>

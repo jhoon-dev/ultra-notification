@@ -15,6 +15,7 @@ import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatEditText;
@@ -112,15 +113,13 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     private void bindInfoRows() {
-        findViewById(R.id.contactRow).setOnClickListener(v -> {
-            Intent intent = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:dow@isdow.com"));
-            startActivity(intent);
-        });
+        findViewById(R.id.contactRow).setOnClickListener(v -> openInfoLink(R.string.contact_url));
+        findViewById(R.id.privacyPolicyRow).setOnClickListener(v -> openInfoLink(R.string.privacy_policy_url));
+        findViewById(R.id.licenseRow).setOnClickListener(v -> openInfoLink(R.string.license_url));
+    }
 
-        findViewById(R.id.webRow).setOnClickListener(v -> {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.web)));
-            startActivity(intent);
-        });
+    private void openInfoLink(@StringRes int urlResource) {
+        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(urlResource))));
     }
 
     private void showKeywordDialog() {

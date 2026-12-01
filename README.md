@@ -58,11 +58,12 @@ Google AdMob 광고 SDK를 사용합니다. 현재 소스에 포함된 AdMob 앱
 식별자는 `AndroidManifest.xml`, `Constants.java`, 광고가 포함된 레이아웃 XML에서 확인할 수 있습니다.
 
 앱별 설정은 기기 내부에 저장되며 Android 백업과 기기 간 전송에서 제외됩니다. 광고는 앱 목록에 표시됩니다. 광고 SDK를 포함한 정보 처리에 관한 내용은
-[개인정보처리방침](privacy-policy/index.html)을 확인하세요.
+[개인정보 및 법적 안내](https://jhoon-dev.github.io/ultra-notification/)를 확인하세요.
 
-## 기여
+## 개발자 및 문의
 
-버그 제보와 기능 제안은 [GitHub Issues](https://github.com/jhoon-dev/ultra-notification/issues)에 등록해 주세요.
+개발자는 [jhoon-dev](https://github.com/jhoon-dev)입니다.
+앱 관련 문의, 버그 제보, 기능 제안은 [GitHub Issues](https://github.com/jhoon-dev/ultra-notification/issues)에 등록해 주세요.
 수정 사항은 Pull Request로 제출할 수 있습니다. 코드 변경 시 관련 단위 테스트와 Android Lint를 실행해 주세요.
 
 ## 라이선스
