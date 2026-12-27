@@ -23,7 +23,7 @@
 - Android SDK Platform 36
 - Gradle 8.11.1 (저장소의 Gradle Wrapper 사용)
 
-앱은 Android 6.0 (API 23) 이상을 지원하며, 현재 버전은 `1.3.2`입니다.
+앱은 Android 6.0 (API 23) 이상을 지원하며, 현재 버전은 `1.3.3`입니다.
 Android Studio에서 `Android/` 디렉터리를 프로젝트로 엽니다.
 명령행 빌드 시 `ANDROID_HOME`을 설정하거나 `Android/local.properties`에 `sdk.dir`을 지정합니다.
 로컬 SDK 경로와 서명 정보는 커밋하지 않습니다.
@@ -57,11 +57,17 @@ Windows PowerShell에서는 마지막 명령 대신 다음을 실행합니다.
 Google AdMob 광고 SDK를 사용합니다. 현재 소스에 포함된 AdMob 앱 ID와 광고 단위 ID는
 앱에 공개되는 식별자입니다. 개발 및 테스트 시 Google의 테스트 광고 ID를 사용하고,
 자체 앱으로 배포할 때는 본인의 AdMob 식별자로 교체하세요.
-식별자는 `AndroidManifest.xml`, `Constants.java`, 광고가 포함된 레이아웃 XML에서 확인할 수 있습니다.
+식별자는 `AndroidManifest.xml`과 `Constants.java`에서 확인할 수 있습니다.
 
-앱별 설정은 기기 내부에 저장되며 Android 백업과 기기 간 전송에서 제외됩니다. 광고는 앱 목록에 표시됩니다. 광고 SDK를 포함한 정보 처리에 관한 내용은
+앱별 설정은 기기 내부에 저장되며 Android 백업과 기기 간 전송에서 제외됩니다. 광고는 앱 목록에 표시됩니다. 설정의 **광고 제거**에서 한 번 구매하면 배너가 제거됩니다. 재설치 후 같은 Google Play 계정으로 **구매 복원**을 사용할 수 있습니다. 광고 SDK를 포함한 정보 처리에 관한 내용은
 [개인정보 및 법적 안내](https://jhoon-dev.github.io/ultra-notification/)를 확인하세요.
 앱 이용 조건은 [이용약관](https://jhoon-dev.github.io/ultra-notification/terms/)에서 확인할 수 있습니다.
+
+### Google Play 광고 제거 상품 설정
+
+- Play Console의 **Google Play를 통한 수익 창출 → 제품 → 일회성 제품**에서 상품 ID `remove_ads`를 만듭니다. 구매 옵션 ID는 `buy`, 유형은 **구입**, 대한민국 가격은 **₩9,900**으로 지정하고 구매 옵션을 활성화합니다. 앱은 Google Play에서 제공하는 지역별 가격을 표시합니다.
+- 앱은 Play Console에 등록된 앱의 RSA 공개 키로 구매 서명을 확인합니다. 다른 앱 ID로 배포할 때는 `play_billing_public_key` 리소스를 해당 앱의 공개 키로 바꿉니다.
+- Play Console의 라이선스 테스터 계정으로 테스트 트랙에서 구매, 결제 대기, 구매 복원을 확인합니다.
 
 ## 개발자 및 문의
 

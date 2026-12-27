@@ -30,12 +30,11 @@
         android:layout_weight="1"
         android:clipToPadding="false" />
 
-    <com.google.android.gms.ads.AdView
-        android:id="@+id/adView1"
+    <FrameLayout
+        android:id="@+id/adContainer"
         android:layout_width="match_parent"
         android:layout_height="50dp"
-        app:adSize="BANNER"
-        app:adUnitId="ca-app-pub-4326793059395006/3214915973" />
+        android:visibility="gone" />
 
     <View
         android:id="@+id/navigationBarSpacer"

@@ -24,10 +24,12 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
+import android.widget.FrameLayout;
 import android.widget.ListView;
 
 import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
 import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
@@ -43,6 +45,8 @@ import java.util.concurrent.Executors;
 public class ListViewActivity extends AppCompatActivity {
 
     private AdView ad;
+    private FrameLayout adContainer;
+    private AdRemovalBilling billing;
     private ListView listView;
     private ListViewAdapter adapter;
     private String searchQuery = "";
@@ -90,37 +94,9 @@ public class ListViewActivity extends AppCompatActivity {
             insetsController.setAppearanceLightNavigationBars(false);
         }
 
-        MobileAds.initialize(getApplicationContext(), initializationStatus -> {
-            Log.i("Ads", "MobileAds initialized");
-        });
-
-        ad = findViewById(R.id.adView1);
-        AdRequest adRequest = new AdRequest.Builder().build();
-        ad.loadAd(adRequest);
-
-        ad.setAdListener(new AdListener() {
-            @Override
-            public void onAdLoaded() {
-                Log.i("Ads", "onAdLoaded");
-            }
-
-            @Override
-            public void onAdFailedToLoad(LoadAdError adError) {
-                Log.i("Ads", "onAdFailedToLoad " + adError.getMessage());
-            }
-
-            @Override
-            public void onAdOpened() {
-                // Code to be executed when an ad opens an overlay that
-                // covers the screen.
-                Log.i("Ads", "onAdOpened");
-            }
-
-            @Override
-            public void onAdClosed() {
-                Log.i("Ads", "onAdClosed");
-            }
-        });
+        adContainer = findViewById(R.id.adContainer);
+        billing = AdRemovalBilling.get(this);
+        billing.ownership().observe(this, this::updateBanner);
 
         adapter = new ListViewAdapter();
         listView = (ListView) findViewById(R.id.listView);
@@ -143,8 +119,54 @@ public class ListViewActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        billing.refresh(null);
+        if (ad != null) {
+            ad.resume();
+        }
         if (adapter != null) {
             adapter.syncSelectionStates(this);
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        if (ad != null) {
+            ad.pause();
+        }
+        super.onPause();
+    }
+
+    private void updateBanner(AdRemovalBilling.Ownership ownership) {
+        if (ownership == AdRemovalBilling.Ownership.OWNED
+                || ownership == AdRemovalBilling.Ownership.CHECKING) {
+            removeBanner();
+            return;
+        }
+        if (ad != null) {
+            return;
+        }
+
+        MobileAds.initialize(getApplicationContext(), status -> Log.i("Ads", "MobileAds initialized"));
+        ad = new AdView(this);
+        ad.setAdSize(AdSize.BANNER);
+        ad.setAdUnitId(Constants.ADMOB_ID);
+        ad.setAdListener(new AdListener() {
+            @Override
+            public void onAdFailedToLoad(LoadAdError adError) {
+                Log.i("Ads", "onAdFailedToLoad " + adError.getMessage());
+            }
+        });
+        adContainer.addView(ad, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
+        adContainer.setVisibility(View.VISIBLE);
+        ad.loadAd(new AdRequest.Builder().build());
+    }
+
+    private void removeBanner() {
+        adContainer.setVisibility(View.GONE);
+        if (ad != null) {
+            adContainer.removeView(ad);
+            ad.destroy();
+            ad = null;
         }
     }
 
@@ -197,9 +219,7 @@ public class ListViewActivity extends AppCompatActivity {
         super.onDestroy();
         backgroundExecutor.shutdownNow();
         dismissLoadingDialog();
-        if (ad != null) {
-            ad.destroy();
-        }
+        removeBanner();
     }
 
     private void loadInstalledApps() {

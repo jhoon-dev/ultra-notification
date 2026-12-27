@@ -11,15 +11,18 @@ import android.os.Bundle;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.view.MenuItem;
+import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatEditText;
 import androidx.appcompat.widget.SwitchCompat;
+import androidx.lifecycle.Lifecycle;
 import androidx.preference.PreferenceManager;
 
 public class SettingsActivity extends AppCompatActivity {
@@ -32,6 +35,12 @@ public class SettingsActivity extends AppCompatActivity {
     private SwitchCompat vibrateSwitch;
     private TextView keywordSummary;
     private TextView versionSummary;
+    private View adRemovalRow;
+    private TextView adRemovalSummary;
+    private View restoreAdRemoval;
+    private AdRemovalBilling billing;
+    private AlertDialog adRemovalDialog;
+    private boolean billingActionInProgress;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,9 +65,24 @@ public class SettingsActivity extends AppCompatActivity {
         versionSummary = findViewById(R.id.versionSummary);
 
         bindNotificationControls();
+        bindAdRemovalControls();
         bindInfoRows();
         updateKeywordSummary(preferences.getString(Constants.PREF_KEYWORD, ""));
         updateVersionSummary();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        billing.refresh(null);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (adRemovalDialog != null) {
+            adRemovalDialog.dismiss();
+        }
+        super.onDestroy();
     }
 
     @Override
@@ -110,6 +134,92 @@ public class SettingsActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.keywordRow).setOnClickListener(v -> showKeywordDialog());
+    }
+
+    private void bindAdRemovalControls() {
+        adRemovalRow = findViewById(R.id.adRemovalRow);
+        adRemovalSummary = findViewById(R.id.adRemovalSummary);
+        restoreAdRemoval = findViewById(R.id.restoreAdRemoval);
+        billing = AdRemovalBilling.get(this);
+        adRemovalRow.setOnClickListener(view -> showAdRemovalOffer());
+        restoreAdRemoval.setOnClickListener(view -> restoreAdRemovalPurchase());
+        billing.ownership().observe(this, ownership -> updateAdRemovalControls());
+    }
+
+    private void updateAdRemovalControls() {
+        AdRemovalBilling.Ownership ownership = billing.ownership().getValue();
+        boolean checking = billingActionInProgress || ownership == AdRemovalBilling.Ownership.CHECKING;
+        adRemovalRow.setEnabled(!checking && ownership != AdRemovalBilling.Ownership.OWNED
+                && ownership != AdRemovalBilling.Ownership.PENDING);
+        restoreAdRemoval.setEnabled(!checking);
+        if (checking) {
+            adRemovalSummary.setText(R.string.ad_removal_checking);
+        } else if (ownership == AdRemovalBilling.Ownership.OWNED) {
+            adRemovalSummary.setText(R.string.ad_removal_owned);
+        } else if (ownership == AdRemovalBilling.Ownership.PENDING) {
+            adRemovalSummary.setText(R.string.ad_removal_pending);
+        } else {
+            adRemovalSummary.setText(R.string.ad_removal_summary);
+        }
+    }
+
+    private void showAdRemovalOffer() {
+        billingActionInProgress = true;
+        updateAdRemovalControls();
+        billing.queryOffer(offer -> {
+            billingActionInProgress = false;
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            updateAdRemovalControls();
+            if (!isBillingUiActive() || !adRemovalRow.isEnabled()) {
+                return;
+            }
+            if (offer == null) {
+                Toast.makeText(this, R.string.ad_removal_product_unavailable, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            adRemovalDialog = new AlertDialog.Builder(this)
+                    .setTitle(R.string.ad_removal_title)
+                    .setMessage(getString(R.string.ad_removal_confirmation, offer.price))
+                    .setPositiveButton(R.string.ad_removal_buy, (dialog, which) -> billing.launchPurchase(this, offer))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .create();
+            adRemovalDialog.setOnDismissListener(dialog -> adRemovalDialog = null);
+            adRemovalDialog.show();
+        });
+    }
+
+    private void restoreAdRemovalPurchase() {
+        billingActionInProgress = true;
+        updateAdRemovalControls();
+        billing.refresh(success -> {
+            billingActionInProgress = false;
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            updateAdRemovalControls();
+            if (!isBillingUiActive()) {
+                return;
+            }
+
+            int message = R.string.ad_removal_restore_error;
+            if (success) {
+                AdRemovalBilling.Ownership ownership = billing.ownership().getValue();
+                if (ownership == AdRemovalBilling.Ownership.OWNED) {
+                    message = R.string.ad_removal_restored;
+                } else if (ownership == AdRemovalBilling.Ownership.PENDING) {
+                    message = R.string.ad_removal_pending;
+                } else {
+                    message = R.string.ad_removal_no_purchase;
+                }
+            }
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    private boolean isBillingUiActive() {
+        return getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED);
     }
 
     private void bindInfoRows() {
